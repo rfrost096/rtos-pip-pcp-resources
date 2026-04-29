@@ -1,0 +1,462 @@
+\documentclass{article}
+\usepackage{ulem}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage[margin=1in]{geometry}
+\title{Advanced RTS Project 4 Report}
+\author{Ryan Frost}
+\date{\today}
+\begin{document}
+\maketitle
+I have neither given nor received unauthorized assistance on this assignment. Ryan Frost.
+
+\bigskip
+
+\textbf{Goal:} Implement PIP and PCP around RM implemenation from last project.
+
+\medskip
+
+I figured the best way demonstrate PIP and PCP in FreeRTOS was to just take the
+same schedule from Homework 4 and execute it with code.
+
+\medskip
+
+
+Homework 4 Question 1 Schedule:
+
+\bigskip
+
+\begin{tabular}{|c|c|c|c|c|}
+	\hline
+	Job   & $r$ & $C$ & $\pi$ & Resources                                                 \\ \hline
+	$J_1$ & 7   & 3   & 1     & $R_1$ for 1 time unit                                     \\ \hline
+	$J_2$ & 5   & 3   & 2     & $R_2$ for 1 time unit                                     \\ \hline
+	$J_3$ & 4   & 2   & 3     & None                                                      \\ \hline
+	$J_4$ & 2   & 6   & 4     & $R_1$ for 4 time units, $R_2$ for 1.5 time units (nested) \\ \hline
+	$J_5$ & 0   & 6   & 5     & $R_2$ for 4 time units                                    \\ \hline
+\end{tabular}
+
+\bigskip
+Verified answers using answer key:
+\bigskip
+
+(timeline formatting AI generated, I made the schedules using the formatting)
+
+\begin{itemize}
+	\item a) (10 points) Non-preemptive critical sections protocol
+
+	      \begin{tikzpicture}[x=0.5cm, y=1cm, font=\sffamily\scriptsize]
+		      \newcommand{\job}[4]{
+			      \draw[fill=blue!10, draw=blue!80, thick] (#1, #3) rectangle (#2, #3-0.5)
+			      node[midway] {$J_{#4}$};
+		      }
+		      \draw[->, thick] (0, 0) -- (21, 0);
+		      \foreach \x in {0,2,...,20} {
+				      \draw (\x, 0.1) -- (\x, -0.1) node[above=1pt] {\x};
+			      }
+		      \job{0}{5}{0}{5} \job{5}{7}{0}{2} \job{7}{10}{0}{1} \job{10}{11}{0}{2} \job{11}{13}{0}{3} \job{13}{19}{0}{4} \job{19}{20}{0}{5}
+	      \end{tikzpicture}
+
+	\item b) (10 points) Priority inheritance protocol (PIP)
+
+	      \begin{tikzpicture}[x=0.5cm, y=1cm, font=\sffamily\scriptsize]
+		      \newcommand{\job}[4]{
+			      \draw[fill=blue!10, draw=blue!80, thick] (#1, #3) rectangle (#2, #3-0.5)
+			      node[midway] {$J_{#4}$};
+		      }
+		      \draw[->, thick] (0, 0) -- (21, 0);
+		      \foreach \x in {0,2,...,20} {
+				      \draw (\x, 0.1) -- (\x, -0.1) node[above=1pt] {\x};
+			      }
+		      \job{0}{2}{0}{5} \job{2}{4}{0}{4} \job{4}{5}{0}{3} \job{5}{6}{0}{2} \job{6}{7}{0}{5} \job{7}{8}{0}{1} \job{8}{8.5}{0}{4} \job{8.5}{10.5}{0}{5} \job{10.5}{13}{0}{4} \job{13}{15}{0}{1} \job{15}{17}{0}{2} \job{17}{18}{0}{3} \job{18}{19}{0}{4} \job{19}{20}{0}{5}
+	      \end{tikzpicture}
+
+	\item c) (10 points) Original ceiling priority protocol (OCPP)
+
+	      \begin{tikzpicture}[x=0.5cm, y=1cm, font=\sffamily\scriptsize]
+		      \newcommand{\job}[4]{
+			      \draw[fill=blue!10, draw=blue!80, thick] (#1, #3) rectangle (#2, #3-0.5)
+			      node[midway] {$J_{#4}$};
+		      }
+		      \draw[->, thick] (0, 0) -- (21, 0);
+		      \foreach \x in {0,2,...,20} {
+				      \draw (\x, 0.1) -- (\x, -0.1) node[above=1pt] {\x};
+			      }
+		      \job{0}{2}{0}{5} \job{2}{3}{0}{4} \job{3}{4}{0}{5} \job{4}{5}{0}{3} \job{5}{6}{0}{2} \job{6}{7}{0}{5} \job{7}{10}{0}{1} \job{10}{11}{0}{5} \job{11}{13}{0}{2} \job{13}{14}{0}{3} \job{14}{19}{0}{4} \job{19}{20}{0}{5}
+	      \end{tikzpicture}
+
+	\item d) (10 points) Immediate ceiling priority protocol (ICPP)
+
+	      \begin{tikzpicture}[x=0.5cm, y=1cm, font=\sffamily\scriptsize]
+		      \newcommand{\job}[4]{
+			      \draw[fill=blue!10, draw=blue!80, thick] (#1, #3) rectangle (#2, #3-0.5)
+			      node[midway] {$J_{#4}$};
+		      }
+		      \draw[->, thick] (0, 0) -- (21, 0);
+		      \foreach \x in {0,2,...,20} {
+				      \draw (\x, 0.1) -- (\x, -0.1) node[above=1pt] {\x};
+			      }
+		      \job{0}{5}{0}{5} \job{5}{7}{0}{2} \job{7}{10}{0}{1} \job{10}{11}{0}{2} \job{11}{13}{0}{3} \job{13}{19}{0}{4} \job{19}{20}{0}{5}
+	      \end{tikzpicture}
+\end{itemize}
+
+\newpage
+
+{\Large \textbf{Resource Tracking}}
+\bigskip
+
+There is 1 struct that contains resource details.
+\begin{itemize}
+	\item \textbf{xResource\_t}
+	      \begin{itemize}
+		      \item \textbf{pxResourceHande} (\textit{void*}) The resource address.
+		      \item \textbf{xTaskCount} (\textit{BaseType\_t})
+		            Number of tasks associated with the resource.
+		      \item \textbf{xSemaphoreHandle} (\textit{xSemaphoreHandle\_t*})
+		            Associated mutex handle.
+		      \item \textbf{pxTaskHandle} (\textit{TaskHandle\_t}) Task that currently
+		            holds this resource (tracking purposes only, xSemaphoreGetMutexHolder is
+		            the FreeRTOS-supported getter method for mutexes).
+		      \item {\large{\textbf{PIP ONLY -}}} \textbf{xCurrPrio} (\textit{BaseType\_t})
+		            Current priority of the resource.
+		      \item {\large{\textbf{PCP ONLY -}}} \textbf{xPrioCeil} (\textit{BaseType\_t})
+		            Priority ceiling of the resource.
+	      \end{itemize}
+\end{itemize}
+
+There are 3 functions to interact with resources as part of the FreeRTOS scheduler.
+\begin{itemize}
+	\item \textbf{vSchedulerResourceRegister}
+	      \begin{itemize}
+		      \item \textbf{pxResourceHande} (\textit{void*}) The pointer to the resource.
+		      \item \textbf{pxTaskHandleArray} (\textit{TaskHandle\_t**})
+		            A pointer to an array of pointers (addresses) that will eventually
+		            house the task handles after FreeRTOS creation.
+		      \item \textbf{xTaskCount} (\textit{BaseType\_t})
+		            Number of tasks in previous array.
+	      \end{itemize}
+
+	      The resource handle will act as a key to every resource in the schedule.
+	      A mutex will be associated based on the resource handle. When requesting
+	      or giving a resource, the same handle will be used. This minimized the
+	      code in user space. The task handle array maps the association of a resource
+	      to the specific tasks that use it. This isn't used for PIP, but it is used
+	      in PCP for priority ceiling calculation.
+
+	      The information from this method is stored in the specified struct. A struct
+	      array is statically allocated with a max number of resources of 5. The
+	      Resource-Task association 2D array is also statically allocated using
+	      max resources and max tasks.
+
+	\item \textbf{vSchedulerSemaphoreTake}
+	      \begin{itemize}
+		      \item \textbf{pxResorceHandle} (\textit{void*}) Handle of resource being
+		            requested.
+	      \end{itemize}
+
+	      This method has the take logic for both PIP and PCP.
+	\item \textbf{vSchedulerResourceGive}
+	      \begin{itemize}
+		      \item \textbf{pxResorceHandle} (\textit{void*}) Handle of resource being
+		            released.
+	      \end{itemize}
+
+	      This method has the give logic for both PIP and PCP.
+\end{itemize}
+
+\newpage
+
+{\Large \textbf{PIP Implementation}}
+\bigskip
+\begin{itemize}
+
+	\item \textbf{vSchedulerSemaphoreTake}
+
+	      \begin{enumerate}
+		      \item Find resource in resource array
+		      \item Get the current task handle and priority
+		      \item Get the current holder of the resource
+		      \item If the resource has a holder that is not this task:
+		            \begin{itemize}
+			            \item Get the priority of the holder
+			            \item If the holder priority is greater than this tasks priority, set the priority of the holder to this task's priority and set the xCurrPrio value.
+		            \end{itemize}
+		      \item Check if we are blocked by running xSemaphoreTake with delay set to 0.
+		            Report blocks.
+		            \begin{itemize}
+			            \item Run xSemaphoreTake with portMAX\_DELAY and wait for
+			                  resource to free
+		            \end{itemize}
+		      \item Set custom task handle tracker
+		      \item Set priority of resource to the priority of this task b/c the last task that gave it set it to 0.
+	      \end{enumerate}
+
+	      \textbf{Notes:}
+	      \begin{itemize}
+		      \item FreeRTOS already implementes PIP when you use mutexes. I wanted
+		            to implement my own version independent of the FreeRTOS implementation
+		            using binary semaphores. This is why I had a custom task handle
+		            tracker so I wouldn't have to rely on xSemaphoreGetMutexHolder which
+		            is a mutex-only function. The trouble is that the acquisition of the
+		            semaphore and the setting of task handle would not be atomic.
+		            I couldn't put the blocking xSemaphoreTake method in a critical section
+		            obviously. The FreeRTOS implementation has a critical section
+		            immediately after the semaphore take function returns.
+		            I could do this in user space, but I was worried about the following
+		            scenario:
+		            \begin{itemize}
+			            \item Task B prio 2 (lower) acquires semaphore
+			            \item Task A prio 3 (higher) preempts B immediately after
+			                  semaphore acquisition (right between acquisition and entering
+			                  a critical section to set the task handle)
+			            \item Task A does not see that Task B has the semaphore
+			            \item Task A proceeds to try and acquire the semaphore, gets blocked
+			            \item Task B continues but not with the priority of Task A
+		            \end{itemize}
+		      \item The only functionality of checking for a block is to report
+		            it over serial. Otherwise, we could skip the if statement and
+		            just try to acquiret he semaphore.
+
+	      \end{itemize}
+
+
+
+	\item \textbf{vSchedulerResourceGive}
+	      \begin{enumerate}
+		      \item Find resource in resource array
+		      \item Get the current task handle
+		      \item Reset the current priority of the resoruce (to 0)
+		      \item Release the resource.
+		      \item Find the original task priority in our task array data struct
+		      \item Iterate over all resources, check if we are the owner (match handle to stored handle value, I used my custom tracker)
+		      \item If we do own the resource, and the \underline{current priority} of the resource is higher than our current known highest prio resource (greater than default prio for this task), then set the highest prio tracker to that value.
+		      \item Now that we have the highest priority across all resources owned, set our priority to that level.
+	      \end{enumerate}
+
+	      \textbf{Notes:}
+	      \begin{itemize}
+		      \item The main concern for this function is to make sure we consider nested
+		            resources and their respective priorities. In the example schedule,
+		            task 4 has a nested priority structure. At tick 7 in the ideal
+		            schedule, J1 wants R1 held by J4, setting J4 to prio 1. J4 gets blocked
+		            on R2 by J5, so J5 inherits prio 5 (highest). J4 then gets R2, but
+		            when it releases R2, it needs to consider the fact that it owns
+		            R1, and that R1 has prio 5 (highest). Without this check R2's prio
+		            might be 0 and J4 might switch to prio 2 (lower than it should be).
+	      \end{itemize}
+
+\end{itemize}
+
+\newpage
+
+{\Large \textbf{PCP Implementation}}
+\bigskip
+\begin{itemize}
+
+	\item \textbf{vSchedulerSemaphoreTake}
+
+	      \begin{enumerate}
+		      \item Find resource in resource array
+		      \item Get the current task handle and priority
+		      \item If this task's current priority is less than the priority ceiling
+		            of the resource, immediately set this task's priority to the priority
+		            of the resource.
+		      \item Check if we are blocked by running xSemaphoreTake with delay set to 0.
+		            Report blocks (never occurse in IPCP).
+		            \begin{itemize}
+			            \item Run xSemaphoreTake with portMAX\_DELAY and wait for
+			                  resource to free
+		            \end{itemize}
+		      \item Set custom task handle tracker
+	      \end{enumerate}
+
+	      \textbf{Notes:}
+	      \begin{itemize}
+		      \item Immediate Priority Ceiling Protocol is easier. I disabled the default
+		            round-robin by setting configUSE\_TIME\_SLICING to 0 if we are using
+		            either resource protocol. This means that we never get blocks on
+		            resources. Any task that would want a resource would have a
+		            priority less than or equal to the ceiling. If it is taken, then
+		            the current task's priority is greater than or equal to a requesting
+		            tasks priority. With no round robin, a task of equal priority will
+		            not preempt. Therefore, a resource can not be requested by a task
+		            while it is already held.
+
+	      \end{itemize}
+
+
+
+	\item \textbf{vSchedulerResourceGive}
+	      \begin{enumerate}
+		      \item Find resource in resource array
+		      \item Get the current task handle
+		      \item Reset the current priority of the resoruce (to 0)
+		      \item Release the resource.
+		      \item Find the original task priority in our task array data struct
+		      \item Iterate over all resources, check if we are the owner (match handle to stored handle value, I used my custom tracker)
+		      \item If we do own the resource, and the \underline{priority ceiling} is higher than our current known highest prio resource (greater than default prio for this task), then set the highest prio tracker to that value.
+		      \item Now that we have the highest priority across all resources owned, set our priority to that level.
+	      \end{enumerate}
+
+	      \textbf{Notes:}
+	      \begin{itemize}
+		      \item Similar concern as with PIP. Using highest priority ceiling now
+		            instead of a variable current priority.
+	      \end{itemize}
+
+\end{itemize}
+
+\newpage
+
+{\Large \textbf{Test Results}}
+\bigskip
+
+\textbf{Considerations:}
+\begin{itemize}
+	\item The schedule from Homework 4 Question 1 is implemented on a 10x scale
+	      (release at 7 is now 70).
+	\item Priority is set via RM. Task periods are set to mimic priority in
+	      schedule.
+	\item Task periods are harmonic on 120.
+	\item Task periods are all $> 20$ (showcase the tight 20-tick scheduling without
+	      other tasks hopping back in)
+	\item Deadlines are the same as periods.
+	\item Resources are exchanged but otherwise unused.
+	\item Execution time uses "nop" instructions and a calibrated
+	      tick-to-number-of-loop-iterations conversion rate (7297 iterations per tick,
+	      results in about $\sim 98\%$ expected execution time)
+	\item The exact tick that a resource take/give/block occurs is unfortunately
+	      not easily included in my current structure, but the timing can be easily
+	      inferred in the logs.
+\end{itemize}
+
+{\large \textbf{PIP Logs}}
+
+\medskip
+
+Used Gemini to create better formatting to display resource changes
+based on the logs.
+\medskip
+
+Tick values are found in pip\_log.txt. T is take, G is give, B is block. $G|T$ is give and
+immediate take.\medskip
+
+\begin{tikzpicture}[x=0.07cm, y=1cm, font=\sffamily\scriptsize]
+
+	\newcommand{\job}[4]{
+		\draw[fill=blue!10, draw=blue!80, thick] (#1, #3) rectangle (#2, #3-0.5);
+		\pgfmathsetmacro{\midx}{(#1+#2)/2}
+		\draw[<-, thick, >=stealth] (\midx, #3) -- (\midx, #3+0.8) node[above] {$J_{#4}$};
+	}
+
+	\newcommand{\rtick}[3][R]{
+		\draw[<-, thick, >=stealth] (#2, -0.55) -- (#2, #3) node[below] {$#1$};
+	}
+
+	\draw[->, thick] (0, 0) -- (210, 0);
+	\foreach \x in {0,20,...,200} {
+			\draw (\x, 0.1) -- (\x, -0.1) node[above left=1pt] {\x};
+		}
+
+	\job{0}{20}{0}{5}
+	\job{20}{40}{0}{4}
+	\job{40}{50}{0}{3}
+	\job{50}{59}{0}{2}
+	\job{59}{70}{0}{5}
+	\job{70}{79}{0}{1}
+	\job{79}{82}{0}{4}
+	\job{82}{97}{0}{5}
+	\job{97}{120}{0}{4}
+	\job{120}{139}{0}{1}
+	\job{139}{157}{0}{2}
+	\job{157}{165}{0}{3}
+	\job{165}{174}{0}{4}
+	\job{174}{184}{0}{5}
+
+	\rtick[T_{R2}]{10}{-1.15}
+	\rtick[T_{R1}]{30}{-1.15}
+	\rtick[B_{R2}]{59}{-1.15}
+	\rtick[B_{R1}]{79}{-1.85}
+	\rtick[B_{R2}]{82}{-1.15}
+	\rtick[G|T_{R2}]{97}{-1.15}
+	\rtick[G_{R2}]{110}{-1.85}
+	\rtick[G|T_{R1}]{120}{-1.15}
+	\rtick[T_{R2}]{140}{-1.15}
+	\rtick[G_{R2}]{150}{-1.85}
+
+\end{tikzpicture}
+\medskip
+
+\textbf{Discussion:}
+The calibration isn't precise unfortunately, but the execution time checking also
+isn't very precise, so trying to make it more accurate will result in some
+tasks being marked as WCET errors incorrectly (cases where the actual execution
+happens to occur during more software ticks than expected).
+
+Regardless, it has the exact expected structure from Homework 4 with
+regards to PIP implementation. I do track CPU utilization, and at the last
+reported state (tick 1165) the average CPU execution time for each task is:
+\begin{enumerate}
+	\item $\frac{2482704\mu s}{5 \text{job}} * 6 \times 10^{-5} \text{ ticks/}\mu s = 29.792 \text{ ticks/job}$ (30 expected)
+	\item $\frac{1986156\mu s}{4 \text{job}} * 6 \times 10^{-5} \text{ ticks/}\mu s = 29.792 \text{ ticks/job}$ (30 expected)
+	\item $\frac{943372\mu s}{3 \text{job}} * 6 \times 10^{-5} \text{ ticks/}\mu s = 18.867 \text{ ticks/job}$ (20 expected)
+	\item $\frac{1986332\mu s}{2 \text{job}} * 6 \times 10^{-5} \text{ ticks/}\mu s = 59.584 \text{ ticks/job}$ (60 expected)
+	\item $\frac{992992\mu s}{1 \text{job}} * 6 \times 10^{-5} \text{ ticks/}\mu s = 59.580 \text{ ticks/job}$ (60 expected)
+\end{enumerate}
+
+The execution time calculations are basically the same for PCP.
+\bigskip
+
+{\large \textbf{PCP Logs}}
+
+\medskip
+\medskip
+
+Tick values are found in pcp\_log.txt. T is take, G is give, B is block. $G|T$ is give and
+immediate take.\medskip
+
+\begin{tikzpicture}[x=0.07cm, y=1cm, font=\sffamily\scriptsize]
+
+	\newcommand{\job}[4]{
+		\draw[fill=blue!10, draw=blue!80, thick] (#1, #3) rectangle (#2, #3-0.5);
+		\pgfmathsetmacro{\midx}{(#1+#2)/2}
+		\draw[<-, thick, >=stealth] (\midx, #3) -- (\midx, #3+0.8) node[above] {$J_{#4}$};
+	}
+
+	\newcommand{\rtick}[3][R]{
+		\draw[<-, thick, >=stealth] (#2, -0.55) -- (#2, #3) node[below] {$#1$};
+	}
+
+	\draw[->, thick] (0, 0) -- (210, 0);
+	\foreach \x in {0,20,...,200} {
+			\draw (\x, 0.1) -- (\x, -0.1) node[above left=1pt] {\x};
+		}
+
+	\job{0}{46}{0}{5}
+	\job{46}{50}{0}{3}
+	\job{50}{70}{0}{2}
+	\job{70}{97}{0}{1}
+	\job{97}{105}{0}{2}
+	\job{105}{119}{0}{3}
+	\job{119}{174}{0}{4}
+	\job{174}{183}{0}{5}
+
+	\rtick[T_{R2}]{10}{-1.15}
+	\rtick[G_{R2}]{46}{-1.15}
+	\rtick[T_{R2}]{60}{-1.15}
+	\rtick[G_{R2}]{70}{-1.15}
+	\rtick[T_{R1}]{80}{-1.15}
+	\rtick[G_{R1}]{90}{-1.15}
+	\rtick[T_{R1}]{130}{-1.15}
+	\rtick[T_{R2}]{144}{-1.15}
+	\rtick[G_{R2}]{158}{-1.15}
+	\rtick[G_{R1}]{165}{-1.85}
+
+\end{tikzpicture}
+\medskip
+
+\textbf{Discussion:}
+Roughly the same exectuion time as PIP. Schedule is basically the same as the expected
+PCP with the exception of task 3 jumping in after task 5 finishes a little early.
+\end{document}

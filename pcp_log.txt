@@ -1,0 +1,1227 @@
+==== Building and Uploading Firmware via PlatformIO ====
+pio run --target upload --upload-port /dev/ttyACM0
+Processing megaatmega2560 (platform: atmelavr; board: megaatmega2560; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/atmelavr/megaatmega2560.html
+PLATFORM: Atmel AVR (5.1.0) > Arduino Mega or Mega 2560 ATmega2560 (Mega 2560)
+HARDWARE: ATMEGA2560 16MHz, 8KB RAM, 248KB Flash
+DEBUG: Current (avr-stub) External (avr-stub, simavr)
+PACKAGES: 
+ - framework-arduino-avr @ 5.2.0 
+ - tool-avrdude @ 1.60300.200527 (6.3.0) 
+ - toolchain-atmelavr @ 1.70300.191015 (7.3.0)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 6 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- FreeRTOS @ 11.1.0-3
+Building in release mode
+Compiling .pio/build/megaatmega2560/src/main.cpp.o
+Compiling .pio/build/megaatmega2560/src/scheduler.cpp.o
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/event_groups.c.o
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/heap_3.c.o
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/list.c.o
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/port.c.o
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/queue.c.o
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/stream_buffer.c.o
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/tasks.c.o
+src/main.cpp:47:13: warning: 'void testFunc(void*)' defined but not used [-Wunused-function]
+ static void testFunc(void *pvParameters) {
+             ^~~~~~~~
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/timers.c.o
+src/scheduler.cpp: In function 'void prvSetResourcePrioCeil()':
+src/scheduler.cpp:790:25: warning: comparison between signed and unsigned integer expressions [-Wsign-compare]
+              resTaskIdx < xResourceArray[resIdx].xTaskCount; resTaskIdx++) {
+              ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/scheduler.cpp: In function 'void prvSerialTask(void*)':
+src/scheduler.cpp:999:40: warning: comparison between signed and unsigned integer expressions [-Wsign-compare]
+            (Serial.availableForWrite() >= sizeof(EventReport_t))) {
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+Compiling .pio/build/megaatmega2560/lib916/FreeRTOS/variantHooks.cpp.o
+Archiving .pio/build/megaatmega2560/libFrameworkArduinoVariant.a
+Indexing .pio/build/megaatmega2560/libFrameworkArduinoVariant.a
+In file included from <command-line>:0:0:
+.pio/libdeps/megaatmega2560/FreeRTOS/src/tasks.c: In function 'vTaskStartScheduler':
+/home/ryan/VT/Spring26/RealTimeOperatingSystems/Project4/code/include/FreeRTOSConfig.h:72:33: warning: implicit declaration of function 'vTaskSwitchIn'; did you mean 'vTaskSwitchContext'? [-Wimplicit-function-declaration]
+ #define traceTASK_SWITCHED_IN() vTaskSwitchIn(pxCurrentTCB)
+                                 ^
+.pio/libdeps/megaatmega2560/FreeRTOS/src/tasks.c:3728:9: note: in expansion of macro 'traceTASK_SWITCHED_IN'
+         traceTASK_SWITCHED_IN();
+         ^~~~~~~~~~~~~~~~~~~~~
+Compiling .pio/build/megaatmega2560/FrameworkArduino/CDC.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/HardwareSerial.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/HardwareSerial0.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/HardwareSerial1.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/HardwareSerial2.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/HardwareSerial3.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/IPAddress.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/PluggableUSB.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/Print.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/Stream.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/Tone.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/USBCore.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/WInterrupts.c.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/WMath.cpp.o
+Archiving .pio/build/megaatmega2560/lib916/libFreeRTOS.a
+Indexing .pio/build/megaatmega2560/lib916/libFreeRTOS.a
+Compiling .pio/build/megaatmega2560/FrameworkArduino/WString.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/abi.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/hooks.c.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/main.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/new.cpp.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/wiring.c.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/wiring_analog.c.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/wiring_digital.c.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/wiring_pulse.S.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/wiring_pulse.c.o
+Compiling .pio/build/megaatmega2560/FrameworkArduino/wiring_shift.c.o
+Archiving .pio/build/megaatmega2560/libFrameworkArduino.a
+Indexing .pio/build/megaatmega2560/libFrameworkArduino.a
+Linking .pio/build/megaatmega2560/firmware.elf
+Checking size .pio/build/megaatmega2560/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [==        ]  21.1% (used 1729 bytes from 8192 bytes)
+Flash: [=         ]   7.9% (used 20138 bytes from 253952 bytes)
+Building .pio/build/megaatmega2560/firmware.hex
+Configuring upload protocol...
+AVAILABLE: wiring
+CURRENT: upload_protocol = wiring
+Looking for upload port...
+Using manually specified: /dev/ttyACM0
+Uploading .pio/build/megaatmega2560/firmware.hex
+
+avrdude: AVR device initialized and ready to accept instructions
+
+Reading | ################################################## | 100% 0.01s
+
+avrdude: Device signature = 0x1e9801 (probably m2560)
+avrdude: reading input file ".pio/build/megaatmega2560/firmware.hex"
+avrdude: writing flash (20138 bytes):
+
+Writing | ################################################## | 100% 3.24s
+
+avrdude: 20138 bytes of flash written
+avrdude: verifying flash memory against .pio/build/megaatmega2560/firmware.hex:
+avrdude: load data flash data from input file .pio/build/megaatmega2560/firmware.hex:
+avrdude: input file .pio/build/megaatmega2560/firmware.hex contains 20138 bytes
+avrdude: reading on-chip flash data:
+
+Reading | ################################################## | 100% 2.57s
+
+avrdude: verifying ...
+avrdude: 20138 bytes of flash verified
+
+avrdude: safemode: Fuses OK (E:FD, H:D8, L:FF)
+
+avrdude done.  Thank you.
+
+========================= [SUCCESS] Took 7.26 seconds =========================
+==== Compiling C++ Serial Reader ====
+g++ -O3 -Wall ./tools/reader.cpp -o ./tools/build/reader
+==== Starting Serial Reader ====
+./tools/build/reader /dev/ttyACM0
+Listening on /dev/ttyACM0 at 115200 baud...
+TICK                     TASK                EVENT
+---------------------------------------------------
+0                        Scheduler           SWITCH_IN
+0                        PeriodicTask_1      SWITCH_IN
+0                        PeriodicTask_2      SWITCH_IN
+0                        PeriodicTask_3      SWITCH_IN
+0                        PeriodicTask_4      SWITCH_IN
+0                        Unknown             SWITCH_IN
+0                        PeriodicTask_5      SWITCH_IN
+6                        Scheduler           SWITCH_IN
+6                        PeriodicTask_5      SWITCH_IN
+2                        PeriodicTask_5      TAKE_RESOURCE
+12                       Scheduler           SWITCH_IN
+12                       PeriodicTask_5      SWITCH_IN
+18                       Scheduler           SWITCH_IN
+18                       PeriodicTask_5      SWITCH_IN
+24                       Scheduler           SWITCH_IN
+24                       PeriodicTask_5      SWITCH_IN
+30                       Scheduler           SWITCH_IN
+30                       PeriodicTask_5      SWITCH_IN
+36                       Scheduler           SWITCH_IN
+36                       PeriodicTask_5      SWITCH_IN
+42                       Scheduler           SWITCH_IN
+42                       PeriodicTask_5      SWITCH_IN
+2                        PeriodicTask_5      GIVE_RESOURCE
+46                       PeriodicTask_3      SWITCH_IN
+48                       Scheduler           SWITCH_IN
+48                       PeriodicTask_3      SWITCH_IN
+50                       PeriodicTask_2      SWITCH_IN
+54                       Scheduler           SWITCH_IN
+54                       PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      TAKE_RESOURCE
+60                       Scheduler           SWITCH_IN
+60                       PeriodicTask_2      SWITCH_IN
+66                       Scheduler           SWITCH_IN
+66                       PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      GIVE_RESOURCE
+70                       PeriodicTask_1      SWITCH_IN
+72                       Scheduler           SWITCH_IN
+72                       PeriodicTask_1      SWITCH_IN
+78                       Scheduler           SWITCH_IN
+78                       PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      TAKE_RESOURCE
+84                       Scheduler           SWITCH_IN
+84                       PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      GIVE_RESOURCE
+90                       Scheduler           SWITCH_IN
+90                       PeriodicTask_1      SWITCH_IN
+96                       Scheduler           SWITCH_IN
+96                       PeriodicTask_1      SWITCH_IN
+97                       PeriodicTask_2      SWITCH_IN
+102                      Scheduler           SWITCH_IN
+102                      PeriodicTask_2      SWITCH_IN
+105                      PeriodicTask_3      SWITCH_IN
+108                      Scheduler           SWITCH_IN
+108                      PeriodicTask_3      SWITCH_IN
+114                      Scheduler           SWITCH_IN
+114                      PeriodicTask_3      SWITCH_IN
+119                      PeriodicTask_4      SWITCH_IN
+120                      Scheduler           SWITCH_IN
+120                      PeriodicTask_4      SWITCH_IN
+126                      Scheduler           SWITCH_IN
+126                      PeriodicTask_4      SWITCH_IN
+1                        PeriodicTask_4      TAKE_RESOURCE
+132                      Scheduler           SWITCH_IN
+132                      PeriodicTask_4      SWITCH_IN
+138                      Scheduler           SWITCH_IN
+138                      PeriodicTask_4      SWITCH_IN
+2                        PeriodicTask_4      TAKE_RESOURCE
+144                      Scheduler           SWITCH_IN
+144                      PeriodicTask_4      SWITCH_IN
+150                      Scheduler           SWITCH_IN
+150                      PeriodicTask_4      SWITCH_IN
+156                      Scheduler           SWITCH_IN
+156                      PeriodicTask_4      SWITCH_IN
+2                        PeriodicTask_4      GIVE_RESOURCE
+162                      Scheduler           SWITCH_IN
+162                      PeriodicTask_4      SWITCH_IN
+1                        PeriodicTask_4      GIVE_RESOURCE
+165                      PeriodicTask_4      SWITCH_IN
+168                      Scheduler           SWITCH_IN
+168                      PeriodicTask_4      SWITCH_IN
+174                      Scheduler           SWITCH_IN
+174                      PeriodicTask_4      SWITCH_IN
+174                      PeriodicTask_5      SWITCH_IN
+180                      Scheduler           SWITCH_IN
+180                      PeriodicTask_5      SWITCH_IN
+183                      SerialTask          SWITCH_IN
+86                       SerialTask          EVENT_BUFFER_OCCUPANCY
+3299260                  SerialTask          TOTAL_MICRO
+183                      IdleTask            SWITCH_IN
+186                      Scheduler           SWITCH_IN
+186                      IdleTask            SWITCH_IN
+192                      Scheduler           SWITCH_IN
+192                      IdleTask            SWITCH_IN
+195                      SerialTask          SWITCH_IN
+82                       SerialTask          EVENT_BUFFER_OCCUPANCY
+3498684                  SerialTask          TOTAL_MICRO
+195                      IdleTask            SWITCH_IN
+198                      Scheduler           SWITCH_IN
+198                      IdleTask            SWITCH_IN
+204                      Scheduler           SWITCH_IN
+204                      IdleTask            SWITCH_IN
+207                      SerialTask          SWITCH_IN
+78                       SerialTask          EVENT_BUFFER_OCCUPANCY
+3713676                  SerialTask          TOTAL_MICRO
+207                      IdleTask            SWITCH_IN
+210                      Scheduler           SWITCH_IN
+210                      IdleTask            SWITCH_IN
+216                      Scheduler           SWITCH_IN
+216                      IdleTask            SWITCH_IN
+219                      SerialTask          SWITCH_IN
+74                       SerialTask          EVENT_BUFFER_OCCUPANCY
+3928660                  SerialTask          TOTAL_MICRO
+219                      IdleTask            SWITCH_IN
+222                      Scheduler           SWITCH_IN
+222                      IdleTask            SWITCH_IN
+228                      Scheduler           SWITCH_IN
+228                      IdleTask            SWITCH_IN
+231                      SerialTask          SWITCH_IN
+70                       SerialTask          EVENT_BUFFER_OCCUPANCY
+4143636                  SerialTask          TOTAL_MICRO
+231                      IdleTask            SWITCH_IN
+234                      Scheduler           SWITCH_IN
+234                      IdleTask            SWITCH_IN
+240                      Scheduler           SWITCH_IN
+240                      IdleTask            SWITCH_IN
+243                      SerialTask          SWITCH_IN
+66                       SerialTask          EVENT_BUFFER_OCCUPANCY
+4358604                  SerialTask          TOTAL_MICRO
+243                      IdleTask            SWITCH_IN
+246                      Scheduler           SWITCH_IN
+246                      IdleTask            SWITCH_IN
+252                      Scheduler           SWITCH_IN
+252                      IdleTask            SWITCH_IN
+255                      SerialTask          SWITCH_IN
+62                       SerialTask          EVENT_BUFFER_OCCUPANCY
+4573576                  SerialTask          TOTAL_MICRO
+255                      IdleTask            SWITCH_IN
+258                      Scheduler           SWITCH_IN
+258                      IdleTask            SWITCH_IN
+264                      Scheduler           SWITCH_IN
+264                      IdleTask            SWITCH_IN
+267                      SerialTask          SWITCH_IN
+58                       SerialTask          EVENT_BUFFER_OCCUPANCY
+4788552                  SerialTask          TOTAL_MICRO
+267                      IdleTask            SWITCH_IN
+270                      Scheduler           SWITCH_IN
+270                      IdleTask            SWITCH_IN
+276                      Scheduler           SWITCH_IN
+276                      IdleTask            SWITCH_IN
+279                      SerialTask          SWITCH_IN
+54                       SerialTask          EVENT_BUFFER_OCCUPANCY
+5003524                  SerialTask          TOTAL_MICRO
+279                      IdleTask            SWITCH_IN
+282                      Scheduler           SWITCH_IN
+282                      IdleTask            SWITCH_IN
+288                      Scheduler           SWITCH_IN
+288                      IdleTask            SWITCH_IN
+291                      SerialTask          SWITCH_IN
+50                       SerialTask          EVENT_BUFFER_OCCUPANCY
+5218504                  SerialTask          TOTAL_MICRO
+291                      IdleTask            SWITCH_IN
+294                      Scheduler           SWITCH_IN
+294                      IdleTask            SWITCH_IN
+300                      Scheduler           SWITCH_IN
+300                      IdleTask            SWITCH_IN
+303                      SerialTask          SWITCH_IN
+46                       SerialTask          EVENT_BUFFER_OCCUPANCY
+5433492                  SerialTask          TOTAL_MICRO
+303                      IdleTask            SWITCH_IN
+306                      Scheduler           SWITCH_IN
+306                      IdleTask            SWITCH_IN
+310                      PeriodicTask_1      SWITCH_IN
+312                      Scheduler           SWITCH_IN
+312                      PeriodicTask_1      SWITCH_IN
+318                      Scheduler           SWITCH_IN
+318                      PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      TAKE_RESOURCE
+324                      Scheduler           SWITCH_IN
+324                      PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      GIVE_RESOURCE
+330                      Scheduler           SWITCH_IN
+330                      PeriodicTask_1      SWITCH_IN
+336                      Scheduler           SWITCH_IN
+336                      PeriodicTask_1      SWITCH_IN
+337                      SerialTask          SWITCH_IN
+53                       SerialTask          EVENT_BUFFER_OCCUPANCY
+6055860                  SerialTask          TOTAL_MICRO
+337                      IdleTask            SWITCH_IN
+342                      Scheduler           SWITCH_IN
+342                      IdleTask            SWITCH_IN
+348                      Scheduler           SWITCH_IN
+348                      IdleTask            SWITCH_IN
+349                      SerialTask          SWITCH_IN
+49                       SerialTask          EVENT_BUFFER_OCCUPANCY
+6257880                  SerialTask          TOTAL_MICRO
+349                      IdleTask            SWITCH_IN
+350                      PeriodicTask_2      SWITCH_IN
+354                      Scheduler           SWITCH_IN
+354                      PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      TAKE_RESOURCE
+360                      Scheduler           SWITCH_IN
+360                      PeriodicTask_2      SWITCH_IN
+366                      Scheduler           SWITCH_IN
+366                      PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      GIVE_RESOURCE
+372                      Scheduler           SWITCH_IN
+372                      PeriodicTask_2      SWITCH_IN
+377                      SerialTask          SWITCH_IN
+52                       SerialTask          EVENT_BUFFER_OCCUPANCY
+6772620                  SerialTask          TOTAL_MICRO
+377                      IdleTask            SWITCH_IN
+378                      Scheduler           SWITCH_IN
+378                      IdleTask            SWITCH_IN
+384                      Scheduler           SWITCH_IN
+384                      IdleTask            SWITCH_IN
+389                      SerialTask          SWITCH_IN
+48                       SerialTask          EVENT_BUFFER_OCCUPANCY
+6974820                  SerialTask          TOTAL_MICRO
+389                      IdleTask            SWITCH_IN
+390                      Scheduler           SWITCH_IN
+390                      IdleTask            SWITCH_IN
+396                      Scheduler           SWITCH_IN
+396                      IdleTask            SWITCH_IN
+401                      SerialTask          SWITCH_IN
+44                       SerialTask          EVENT_BUFFER_OCCUPANCY
+7189812                  SerialTask          TOTAL_MICRO
+401                      IdleTask            SWITCH_IN
+402                      Scheduler           SWITCH_IN
+402                      IdleTask            SWITCH_IN
+408                      Scheduler           SWITCH_IN
+408                      IdleTask            SWITCH_IN
+413                      SerialTask          SWITCH_IN
+40                       SerialTask          EVENT_BUFFER_OCCUPANCY
+7404788                  SerialTask          TOTAL_MICRO
+413                      IdleTask            SWITCH_IN
+414                      Scheduler           SWITCH_IN
+414                      IdleTask            SWITCH_IN
+420                      Scheduler           SWITCH_IN
+420                      IdleTask            SWITCH_IN
+425                      SerialTask          SWITCH_IN
+36                       SerialTask          EVENT_BUFFER_OCCUPANCY
+7619772                  SerialTask          TOTAL_MICRO
+425                      IdleTask            SWITCH_IN
+426                      Scheduler           SWITCH_IN
+426                      IdleTask            SWITCH_IN
+432                      Scheduler           SWITCH_IN
+432                      IdleTask            SWITCH_IN
+437                      SerialTask          SWITCH_IN
+32                       SerialTask          EVENT_BUFFER_OCCUPANCY
+7834740                  SerialTask          TOTAL_MICRO
+437                      IdleTask            SWITCH_IN
+438                      Scheduler           SWITCH_IN
+438                      IdleTask            SWITCH_IN
+440                      PeriodicTask_3      SWITCH_IN
+444                      Scheduler           SWITCH_IN
+444                      PeriodicTask_3      SWITCH_IN
+450                      Scheduler           SWITCH_IN
+450                      PeriodicTask_3      SWITCH_IN
+456                      Scheduler           SWITCH_IN
+456                      PeriodicTask_3      SWITCH_IN
+457                      SerialTask          SWITCH_IN
+33                       SerialTask          EVENT_BUFFER_OCCUPANCY
+8203188                  SerialTask          TOTAL_MICRO
+457                      IdleTask            SWITCH_IN
+462                      Scheduler           SWITCH_IN
+462                      IdleTask            SWITCH_IN
+468                      Scheduler           SWITCH_IN
+468                      IdleTask            SWITCH_IN
+469                      SerialTask          SWITCH_IN
+29                       SerialTask          EVENT_BUFFER_OCCUPANCY
+8408336                  SerialTask          TOTAL_MICRO
+469                      IdleTask            SWITCH_IN
+474                      Scheduler           SWITCH_IN
+474                      IdleTask            SWITCH_IN
+480                      Scheduler           SWITCH_IN
+480                      IdleTask            SWITCH_IN
+481                      SerialTask          SWITCH_IN
+25                       SerialTask          EVENT_BUFFER_OCCUPANCY
+8623308                  SerialTask          TOTAL_MICRO
+481                      IdleTask            SWITCH_IN
+486                      Scheduler           SWITCH_IN
+486                      IdleTask            SWITCH_IN
+492                      Scheduler           SWITCH_IN
+492                      IdleTask            SWITCH_IN
+493                      SerialTask          SWITCH_IN
+21                       SerialTask          EVENT_BUFFER_OCCUPANCY
+8838296                  SerialTask          TOTAL_MICRO
+493                      IdleTask            SWITCH_IN
+498                      Scheduler           SWITCH_IN
+498                      IdleTask            SWITCH_IN
+504                      Scheduler           SWITCH_IN
+504                      IdleTask            SWITCH_IN
+505                      SerialTask          SWITCH_IN
+17                       SerialTask          EVENT_BUFFER_OCCUPANCY
+9053288                  SerialTask          TOTAL_MICRO
+505                      IdleTask            SWITCH_IN
+510                      Scheduler           SWITCH_IN
+510                      IdleTask            SWITCH_IN
+516                      Scheduler           SWITCH_IN
+516                      IdleTask            SWITCH_IN
+517                      SerialTask          SWITCH_IN
+13                       SerialTask          EVENT_BUFFER_OCCUPANCY
+9268264                  SerialTask          TOTAL_MICRO
+517                      IdleTask            SWITCH_IN
+522                      Scheduler           SWITCH_IN
+522                      IdleTask            SWITCH_IN
+528                      Scheduler           SWITCH_IN
+528                      IdleTask            SWITCH_IN
+529                      SerialTask          SWITCH_IN
+9                        SerialTask          EVENT_BUFFER_OCCUPANCY
+9483240                  SerialTask          TOTAL_MICRO
+529                      IdleTask            SWITCH_IN
+534                      Scheduler           SWITCH_IN
+534                      IdleTask            SWITCH_IN
+540                      Scheduler           SWITCH_IN
+540                      IdleTask            SWITCH_IN
+541                      SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+9698220                  SerialTask          TOTAL_MICRO
+541                      IdleTask            SWITCH_IN
+546                      Scheduler           SWITCH_IN
+546                      IdleTask            SWITCH_IN
+550                      PeriodicTask_1      SWITCH_IN
+552                      Scheduler           SWITCH_IN
+552                      PeriodicTask_1      SWITCH_IN
+558                      Scheduler           SWITCH_IN
+558                      PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      TAKE_RESOURCE
+564                      Scheduler           SWITCH_IN
+564                      PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      GIVE_RESOURCE
+570                      Scheduler           SWITCH_IN
+570                      PeriodicTask_1      SWITCH_IN
+576                      Scheduler           SWITCH_IN
+576                      PeriodicTask_1      SWITCH_IN
+577                      SerialTask          SWITCH_IN
+17                       SerialTask          EVENT_BUFFER_OCCUPANCY
+10356416                 SerialTask          TOTAL_MICRO
+577                      IdleTask            SWITCH_IN
+582                      Scheduler           SWITCH_IN
+582                      IdleTask            SWITCH_IN
+588                      Scheduler           SWITCH_IN
+588                      IdleTask            SWITCH_IN
+589                      SerialTask          SWITCH_IN
+13                       SerialTask          EVENT_BUFFER_OCCUPANCY
+10558396                 SerialTask          TOTAL_MICRO
+589                      IdleTask            SWITCH_IN
+594                      Scheduler           SWITCH_IN
+594                      IdleTask            SWITCH_IN
+600                      Scheduler           SWITCH_IN
+600                      IdleTask            SWITCH_IN
+601                      SerialTask          SWITCH_IN
+9                        SerialTask          EVENT_BUFFER_OCCUPANCY
+10773380                 SerialTask          TOTAL_MICRO
+601                      IdleTask            SWITCH_IN
+606                      Scheduler           SWITCH_IN
+606                      IdleTask            SWITCH_IN
+612                      Scheduler           SWITCH_IN
+612                      IdleTask            SWITCH_IN
+613                      SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+10988356                 SerialTask          TOTAL_MICRO
+613                      IdleTask            SWITCH_IN
+618                      Scheduler           SWITCH_IN
+618                      IdleTask            SWITCH_IN
+620                      PeriodicTask_4      SWITCH_IN
+624                      Scheduler           SWITCH_IN
+624                      PeriodicTask_4      SWITCH_IN
+1                        PeriodicTask_4      TAKE_RESOURCE
+630                      Scheduler           SWITCH_IN
+630                      PeriodicTask_4      SWITCH_IN
+636                      Scheduler           SWITCH_IN
+636                      PeriodicTask_4      SWITCH_IN
+642                      Scheduler           SWITCH_IN
+642                      PeriodicTask_4      SWITCH_IN
+2                        PeriodicTask_4      TAKE_RESOURCE
+648                      Scheduler           SWITCH_IN
+648                      PeriodicTask_4      SWITCH_IN
+654                      Scheduler           SWITCH_IN
+654                      PeriodicTask_4      SWITCH_IN
+2                        PeriodicTask_4      GIVE_RESOURCE
+660                      Scheduler           SWITCH_IN
+660                      PeriodicTask_4      SWITCH_IN
+666                      Scheduler           SWITCH_IN
+666                      PeriodicTask_4      SWITCH_IN
+1                        PeriodicTask_4      GIVE_RESOURCE
+666                      PeriodicTask_2      SWITCH_IN
+672                      Scheduler           SWITCH_IN
+672                      PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      TAKE_RESOURCE
+678                      Scheduler           SWITCH_IN
+678                      PeriodicTask_2      SWITCH_IN
+684                      Scheduler           SWITCH_IN
+684                      PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      GIVE_RESOURCE
+690                      Scheduler           SWITCH_IN
+690                      PeriodicTask_2      SWITCH_IN
+693                      PeriodicTask_4      SWITCH_IN
+696                      Scheduler           SWITCH_IN
+696                      PeriodicTask_4      SWITCH_IN
+702                      Scheduler           SWITCH_IN
+702                      PeriodicTask_4      SWITCH_IN
+703                      SerialTask          SWITCH_IN
+41                       SerialTask          EVENT_BUFFER_OCCUPANCY
+12604556                 SerialTask          TOTAL_MICRO
+46784                    SerialTask          TASK_MICRO
+31                       SerialTask          TASK_JOBS
+5957076                  IdleTask            TASK_MICRO
+1489536                  PeriodicTask_1      TASK_MICRO
+3                        PeriodicTask_1      TASK_JOBS
+628996                   PeriodicTask_3      TASK_MICRO
+2                        PeriodicTask_3      TASK_JOBS
+1489488                  PeriodicTask_2      TASK_MICRO
+3                        PeriodicTask_2      TASK_JOBS
+992828                   PeriodicTask_5      TASK_MICRO
+1                        PeriodicTask_5      TASK_JOBS
+1986096                  PeriodicTask_4      TASK_MICRO
+2                        PeriodicTask_4      TASK_JOBS
+92                       Unknown             TASK_MICRO
+0                        Unknown             TASK_JOBS
+12904                    Scheduler           TASK_MICRO
+118                      Scheduler           TASK_JOBS
+703                      IdleTask            SWITCH_IN
+708                      Scheduler           SWITCH_IN
+708                      IdleTask            SWITCH_IN
+714                      Scheduler           SWITCH_IN
+714                      IdleTask            SWITCH_IN
+715                      SerialTask          SWITCH_IN
+54                       SerialTask          EVENT_BUFFER_OCCUPANCY
+12816836                 SerialTask          TOTAL_MICRO
+715                      IdleTask            SWITCH_IN
+720                      Scheduler           SWITCH_IN
+720                      IdleTask            SWITCH_IN
+726                      Scheduler           SWITCH_IN
+726                      IdleTask            SWITCH_IN
+727                      SerialTask          SWITCH_IN
+50                       SerialTask          EVENT_BUFFER_OCCUPANCY
+13031820                 SerialTask          TOTAL_MICRO
+727                      IdleTask            SWITCH_IN
+732                      Scheduler           SWITCH_IN
+732                      IdleTask            SWITCH_IN
+738                      Scheduler           SWITCH_IN
+738                      IdleTask            SWITCH_IN
+739                      SerialTask          SWITCH_IN
+46                       SerialTask          EVENT_BUFFER_OCCUPANCY
+13246796                 SerialTask          TOTAL_MICRO
+739                      IdleTask            SWITCH_IN
+744                      Scheduler           SWITCH_IN
+744                      IdleTask            SWITCH_IN
+750                      Scheduler           SWITCH_IN
+750                      IdleTask            SWITCH_IN
+751                      SerialTask          SWITCH_IN
+42                       SerialTask          EVENT_BUFFER_OCCUPANCY
+13461772                 SerialTask          TOTAL_MICRO
+751                      IdleTask            SWITCH_IN
+756                      Scheduler           SWITCH_IN
+756                      IdleTask            SWITCH_IN
+762                      Scheduler           SWITCH_IN
+762                      IdleTask            SWITCH_IN
+763                      SerialTask          SWITCH_IN
+38                       SerialTask          EVENT_BUFFER_OCCUPANCY
+13676756                 SerialTask          TOTAL_MICRO
+763                      IdleTask            SWITCH_IN
+768                      Scheduler           SWITCH_IN
+768                      IdleTask            SWITCH_IN
+774                      Scheduler           SWITCH_IN
+774                      IdleTask            SWITCH_IN
+775                      SerialTask          SWITCH_IN
+34                       SerialTask          EVENT_BUFFER_OCCUPANCY
+13891736                 SerialTask          TOTAL_MICRO
+775                      IdleTask            SWITCH_IN
+780                      Scheduler           SWITCH_IN
+780                      IdleTask            SWITCH_IN
+786                      Scheduler           SWITCH_IN
+786                      IdleTask            SWITCH_IN
+787                      SerialTask          SWITCH_IN
+30                       SerialTask          EVENT_BUFFER_OCCUPANCY
+14106708                 SerialTask          TOTAL_MICRO
+787                      IdleTask            SWITCH_IN
+790                      PeriodicTask_1      SWITCH_IN
+792                      Scheduler           SWITCH_IN
+792                      PeriodicTask_1      SWITCH_IN
+798                      Scheduler           SWITCH_IN
+798                      PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      TAKE_RESOURCE
+804                      Scheduler           SWITCH_IN
+804                      PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      GIVE_RESOURCE
+810                      Scheduler           SWITCH_IN
+810                      PeriodicTask_1      SWITCH_IN
+816                      Scheduler           SWITCH_IN
+816                      PeriodicTask_1      SWITCH_IN
+817                      SerialTask          SWITCH_IN
+35                       SerialTask          EVENT_BUFFER_OCCUPANCY
+14657416                 SerialTask          TOTAL_MICRO
+817                      IdleTask            SWITCH_IN
+822                      Scheduler           SWITCH_IN
+822                      IdleTask            SWITCH_IN
+828                      Scheduler           SWITCH_IN
+828                      IdleTask            SWITCH_IN
+829                      SerialTask          SWITCH_IN
+31                       SerialTask          EVENT_BUFFER_OCCUPANCY
+14859412                 SerialTask          TOTAL_MICRO
+829                      IdleTask            SWITCH_IN
+834                      Scheduler           SWITCH_IN
+834                      IdleTask            SWITCH_IN
+840                      Scheduler           SWITCH_IN
+840                      PeriodicTask_3      SWITCH_IN
+846                      Scheduler           SWITCH_IN
+846                      PeriodicTask_3      SWITCH_IN
+852                      Scheduler           SWITCH_IN
+852                      PeriodicTask_3      SWITCH_IN
+857                      SerialTask          SWITCH_IN
+31                       SerialTask          EVENT_BUFFER_OCCUPANCY
+15371144                 SerialTask          TOTAL_MICRO
+857                      IdleTask            SWITCH_IN
+858                      Scheduler           SWITCH_IN
+858                      IdleTask            SWITCH_IN
+864                      Scheduler           SWITCH_IN
+864                      IdleTask            SWITCH_IN
+869                      SerialTask          SWITCH_IN
+27                       SerialTask          EVENT_BUFFER_OCCUPANCY
+15576316                 SerialTask          TOTAL_MICRO
+869                      IdleTask            SWITCH_IN
+870                      Scheduler           SWITCH_IN
+870                      IdleTask            SWITCH_IN
+876                      Scheduler           SWITCH_IN
+876                      IdleTask            SWITCH_IN
+881                      SerialTask          SWITCH_IN
+23                       SerialTask          EVENT_BUFFER_OCCUPANCY
+15791300                 SerialTask          TOTAL_MICRO
+881                      IdleTask            SWITCH_IN
+882                      Scheduler           SWITCH_IN
+882                      IdleTask            SWITCH_IN
+888                      Scheduler           SWITCH_IN
+888                      IdleTask            SWITCH_IN
+893                      SerialTask          SWITCH_IN
+19                       SerialTask          EVENT_BUFFER_OCCUPANCY
+16006288                 SerialTask          TOTAL_MICRO
+893                      IdleTask            SWITCH_IN
+894                      Scheduler           SWITCH_IN
+894                      IdleTask            SWITCH_IN
+900                      Scheduler           SWITCH_IN
+900                      IdleTask            SWITCH_IN
+905                      SerialTask          SWITCH_IN
+15                       SerialTask          EVENT_BUFFER_OCCUPANCY
+16221272                 SerialTask          TOTAL_MICRO
+905                      IdleTask            SWITCH_IN
+906                      Scheduler           SWITCH_IN
+906                      IdleTask            SWITCH_IN
+912                      Scheduler           SWITCH_IN
+912                      IdleTask            SWITCH_IN
+917                      SerialTask          SWITCH_IN
+11                       SerialTask          EVENT_BUFFER_OCCUPANCY
+16436252                 SerialTask          TOTAL_MICRO
+917                      IdleTask            SWITCH_IN
+918                      Scheduler           SWITCH_IN
+918                      IdleTask            SWITCH_IN
+924                      Scheduler           SWITCH_IN
+924                      IdleTask            SWITCH_IN
+929                      SerialTask          SWITCH_IN
+7                        SerialTask          EVENT_BUFFER_OCCUPANCY
+16651232                 SerialTask          TOTAL_MICRO
+929                      IdleTask            SWITCH_IN
+930                      Scheduler           SWITCH_IN
+930                      IdleTask            SWITCH_IN
+936                      Scheduler           SWITCH_IN
+936                      IdleTask            SWITCH_IN
+941                      SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+16866224                 SerialTask          TOTAL_MICRO
+941                      IdleTask            SWITCH_IN
+942                      Scheduler           SWITCH_IN
+942                      IdleTask            SWITCH_IN
+948                      Scheduler           SWITCH_IN
+948                      IdleTask            SWITCH_IN
+950                      PeriodicTask_2      SWITCH_IN
+954                      Scheduler           SWITCH_IN
+954                      PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      TAKE_RESOURCE
+960                      Scheduler           SWITCH_IN
+960                      PeriodicTask_2      SWITCH_IN
+966                      Scheduler           SWITCH_IN
+966                      PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      GIVE_RESOURCE
+972                      Scheduler           SWITCH_IN
+972                      PeriodicTask_2      SWITCH_IN
+977                      SerialTask          SWITCH_IN
+17                       SerialTask          EVENT_BUFFER_OCCUPANCY
+17524300                 SerialTask          TOTAL_MICRO
+977                      IdleTask            SWITCH_IN
+978                      Scheduler           SWITCH_IN
+978                      IdleTask            SWITCH_IN
+984                      Scheduler           SWITCH_IN
+984                      IdleTask            SWITCH_IN
+989                      SerialTask          SWITCH_IN
+13                       SerialTask          EVENT_BUFFER_OCCUPANCY
+17726492                 SerialTask          TOTAL_MICRO
+989                      IdleTask            SWITCH_IN
+990                      Scheduler           SWITCH_IN
+990                      IdleTask            SWITCH_IN
+996                      Scheduler           SWITCH_IN
+996                      IdleTask            SWITCH_IN
+1001                     SerialTask          SWITCH_IN
+9                        SerialTask          EVENT_BUFFER_OCCUPANCY
+17941460                 SerialTask          TOTAL_MICRO
+1001                     IdleTask            SWITCH_IN
+1002                     Scheduler           SWITCH_IN
+1002                     IdleTask            SWITCH_IN
+1008                     Scheduler           SWITCH_IN
+1008                     IdleTask            SWITCH_IN
+1013                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+18156436                 SerialTask          TOTAL_MICRO
+1013                     IdleTask            SWITCH_IN
+1014                     Scheduler           SWITCH_IN
+1014                     IdleTask            SWITCH_IN
+1020                     Scheduler           SWITCH_IN
+1020                     IdleTask            SWITCH_IN
+1025                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+18371408                 SerialTask          TOTAL_MICRO
+1025                     IdleTask            SWITCH_IN
+1026                     Scheduler           SWITCH_IN
+1026                     IdleTask            SWITCH_IN
+1030                     PeriodicTask_1      SWITCH_IN
+1032                     Scheduler           SWITCH_IN
+1032                     PeriodicTask_1      SWITCH_IN
+1038                     Scheduler           SWITCH_IN
+1038                     PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      TAKE_RESOURCE
+1044                     Scheduler           SWITCH_IN
+1044                     PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      GIVE_RESOURCE
+1050                     Scheduler           SWITCH_IN
+1050                     PeriodicTask_1      SWITCH_IN
+1056                     Scheduler           SWITCH_IN
+1056                     PeriodicTask_1      SWITCH_IN
+1057                     SerialTask          SWITCH_IN
+17                       SerialTask          EVENT_BUFFER_OCCUPANCY
+18957952                 SerialTask          TOTAL_MICRO
+1057                     IdleTask            SWITCH_IN
+1062                     Scheduler           SWITCH_IN
+1062                     IdleTask            SWITCH_IN
+1068                     Scheduler           SWITCH_IN
+1068                     IdleTask            SWITCH_IN
+1069                     SerialTask          SWITCH_IN
+13                       SerialTask          EVENT_BUFFER_OCCUPANCY
+19159944                 SerialTask          TOTAL_MICRO
+1069                     IdleTask            SWITCH_IN
+1074                     Scheduler           SWITCH_IN
+1074                     IdleTask            SWITCH_IN
+1080                     Scheduler           SWITCH_IN
+1080                     IdleTask            SWITCH_IN
+1081                     SerialTask          SWITCH_IN
+9                        SerialTask          EVENT_BUFFER_OCCUPANCY
+19374924                 SerialTask          TOTAL_MICRO
+1081                     IdleTask            SWITCH_IN
+1086                     Scheduler           SWITCH_IN
+1086                     IdleTask            SWITCH_IN
+1092                     Scheduler           SWITCH_IN
+1092                     IdleTask            SWITCH_IN
+1093                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+19589908                 SerialTask          TOTAL_MICRO
+1093                     IdleTask            SWITCH_IN
+1098                     Scheduler           SWITCH_IN
+1098                     IdleTask            SWITCH_IN
+1104                     Scheduler           SWITCH_IN
+1104                     IdleTask            SWITCH_IN
+1105                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+19804884                 SerialTask          TOTAL_MICRO
+1105                     IdleTask            SWITCH_IN
+1110                     Scheduler           SWITCH_IN
+1110                     IdleTask            SWITCH_IN
+1116                     Scheduler           SWITCH_IN
+1116                     IdleTask            SWITCH_IN
+1117                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+20019868                 SerialTask          TOTAL_MICRO
+1117                     IdleTask            SWITCH_IN
+1122                     Scheduler           SWITCH_IN
+1122                     IdleTask            SWITCH_IN
+1128                     Scheduler           SWITCH_IN
+1128                     IdleTask            SWITCH_IN
+1129                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+20234848                 SerialTask          TOTAL_MICRO
+1129                     IdleTask            SWITCH_IN
+1134                     Scheduler           SWITCH_IN
+1134                     IdleTask            SWITCH_IN
+1140                     Scheduler           SWITCH_IN
+1140                     IdleTask            SWITCH_IN
+1141                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+20449832                 SerialTask          TOTAL_MICRO
+1141                     IdleTask            SWITCH_IN
+1146                     Scheduler           SWITCH_IN
+1146                     IdleTask            SWITCH_IN
+1152                     Scheduler           SWITCH_IN
+1152                     IdleTask            SWITCH_IN
+1153                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+20664808                 SerialTask          TOTAL_MICRO
+1153                     IdleTask            SWITCH_IN
+1158                     Scheduler           SWITCH_IN
+1158                     IdleTask            SWITCH_IN
+1164                     Scheduler           SWITCH_IN
+1164                     IdleTask            SWITCH_IN
+1165                     SerialTask          SWITCH_IN
+6                        SerialTask          EVENT_BUFFER_OCCUPANCY
+20879796                 SerialTask          TOTAL_MICRO
+93496                    SerialTask          TASK_MICRO
+63                       SerialTask          TASK_JOBS
+12374616                 IdleTask            TASK_MICRO
+992828                   PeriodicTask_5      TASK_MICRO
+1                        PeriodicTask_5      TASK_JOBS
+1986096                  PeriodicTask_4      TASK_MICRO
+2                        PeriodicTask_4      TASK_JOBS
+943376                   PeriodicTask_3      TASK_MICRO
+3                        PeriodicTask_3      TASK_JOBS
+1985948                  PeriodicTask_2      TASK_MICRO
+4                        PeriodicTask_2      TASK_JOBS
+2482524                  PeriodicTask_1      TASK_MICRO
+5                        PeriodicTask_1      TASK_JOBS
+92                       Unknown             TASK_MICRO
+0                        Unknown             TASK_JOBS
+20064                    Scheduler           TASK_MICRO
+4294967235               Scheduler           TASK_JOBS
+1165                     IdleTask            SWITCH_IN
+1170                     Scheduler           SWITCH_IN
+1170                     IdleTask            SWITCH_IN
+1176                     Scheduler           SWITCH_IN
+1176                     IdleTask            SWITCH_IN
+1177                     SerialTask          SWITCH_IN
+19                       SerialTask          EVENT_BUFFER_OCCUPANCY
+21094776                 SerialTask          TOTAL_MICRO
+1177                     IdleTask            SWITCH_IN
+1182                     Scheduler           SWITCH_IN
+1182                     IdleTask            SWITCH_IN
+1188                     Scheduler           SWITCH_IN
+1188                     IdleTask            SWITCH_IN
+1189                     SerialTask          SWITCH_IN
+15                       SerialTask          EVENT_BUFFER_OCCUPANCY
+21309756                 SerialTask          TOTAL_MICRO
+1189                     IdleTask            SWITCH_IN
+1194                     Scheduler           SWITCH_IN
+1194                     IdleTask            SWITCH_IN
+1200                     Scheduler           SWITCH_IN
+1200                     PeriodicTask_5      SWITCH_IN
+1206                     Scheduler           SWITCH_IN
+1206                     PeriodicTask_5      SWITCH_IN
+2                        PeriodicTask_5      TAKE_RESOURCE
+1212                     Scheduler           SWITCH_IN
+1212                     PeriodicTask_5      SWITCH_IN
+1218                     Scheduler           SWITCH_IN
+1218                     PeriodicTask_5      SWITCH_IN
+1224                     Scheduler           SWITCH_IN
+1224                     PeriodicTask_5      SWITCH_IN
+1230                     Scheduler           SWITCH_IN
+1230                     PeriodicTask_5      SWITCH_IN
+1236                     Scheduler           SWITCH_IN
+1236                     PeriodicTask_5      SWITCH_IN
+1242                     Scheduler           SWITCH_IN
+1242                     PeriodicTask_5      SWITCH_IN
+2                        PeriodicTask_5      GIVE_RESOURCE
+1246                     PeriodicTask_3      SWITCH_IN
+1248                     Scheduler           SWITCH_IN
+1248                     PeriodicTask_3      SWITCH_IN
+1250                     PeriodicTask_2      SWITCH_IN
+1254                     Scheduler           SWITCH_IN
+1254                     PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      TAKE_RESOURCE
+1260                     Scheduler           SWITCH_IN
+1260                     PeriodicTask_2      SWITCH_IN
+1266                     Scheduler           SWITCH_IN
+1266                     PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      GIVE_RESOURCE
+1270                     PeriodicTask_1      SWITCH_IN
+1272                     Scheduler           SWITCH_IN
+1272                     PeriodicTask_1      SWITCH_IN
+1278                     Scheduler           SWITCH_IN
+1278                     PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      TAKE_RESOURCE
+1284                     Scheduler           SWITCH_IN
+1284                     PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      GIVE_RESOURCE
+1290                     Scheduler           SWITCH_IN
+1290                     PeriodicTask_1      SWITCH_IN
+1296                     Scheduler           SWITCH_IN
+1296                     PeriodicTask_1      SWITCH_IN
+1297                     PeriodicTask_2      SWITCH_IN
+1302                     Scheduler           SWITCH_IN
+1302                     PeriodicTask_2      SWITCH_IN
+1305                     PeriodicTask_3      SWITCH_IN
+1308                     Scheduler           SWITCH_IN
+1308                     PeriodicTask_3      SWITCH_IN
+1314                     Scheduler           SWITCH_IN
+1314                     PeriodicTask_3      SWITCH_IN
+1319                     PeriodicTask_4      SWITCH_IN
+1320                     Scheduler           SWITCH_IN
+1320                     PeriodicTask_4      SWITCH_IN
+1326                     Scheduler           SWITCH_IN
+1326                     PeriodicTask_4      SWITCH_IN
+1                        PeriodicTask_4      TAKE_RESOURCE
+1332                     Scheduler           SWITCH_IN
+1332                     PeriodicTask_4      SWITCH_IN
+1338                     Scheduler           SWITCH_IN
+1338                     PeriodicTask_4      SWITCH_IN
+2                        PeriodicTask_4      TAKE_RESOURCE
+1344                     Scheduler           SWITCH_IN
+1344                     PeriodicTask_4      SWITCH_IN
+1350                     Scheduler           SWITCH_IN
+1350                     PeriodicTask_4      SWITCH_IN
+1356                     Scheduler           SWITCH_IN
+1356                     PeriodicTask_4      SWITCH_IN
+2                        PeriodicTask_4      GIVE_RESOURCE
+1362                     Scheduler           SWITCH_IN
+1362                     PeriodicTask_4      SWITCH_IN
+1                        PeriodicTask_4      GIVE_RESOURCE
+1365                     PeriodicTask_4      SWITCH_IN
+1368                     Scheduler           SWITCH_IN
+1368                     PeriodicTask_4      SWITCH_IN
+1374                     Scheduler           SWITCH_IN
+1374                     PeriodicTask_4      SWITCH_IN
+1374                     PeriodicTask_5      SWITCH_IN
+1380                     Scheduler           SWITCH_IN
+1380                     PeriodicTask_5      SWITCH_IN
+1383                     SerialTask          SWITCH_IN
+89                       SerialTask          EVENT_BUFFER_OCCUPANCY
+24803040                 SerialTask          TOTAL_MICRO
+1383                     IdleTask            SWITCH_IN
+1386                     Scheduler           SWITCH_IN
+1386                     IdleTask            SWITCH_IN
+1392                     Scheduler           SWITCH_IN
+1392                     IdleTask            SWITCH_IN
+1395                     SerialTask          SWITCH_IN
+85                       SerialTask          EVENT_BUFFER_OCCUPANCY
+25003188                 SerialTask          TOTAL_MICRO
+1395                     IdleTask            SWITCH_IN
+1398                     Scheduler           SWITCH_IN
+1398                     IdleTask            SWITCH_IN
+1404                     Scheduler           SWITCH_IN
+1404                     IdleTask            SWITCH_IN
+1407                     SerialTask          SWITCH_IN
+81                       SerialTask          EVENT_BUFFER_OCCUPANCY
+25218180                 SerialTask          TOTAL_MICRO
+1407                     IdleTask            SWITCH_IN
+1410                     Scheduler           SWITCH_IN
+1410                     IdleTask            SWITCH_IN
+1416                     Scheduler           SWITCH_IN
+1416                     IdleTask            SWITCH_IN
+1419                     SerialTask          SWITCH_IN
+77                       SerialTask          EVENT_BUFFER_OCCUPANCY
+25433172                 SerialTask          TOTAL_MICRO
+1419                     IdleTask            SWITCH_IN
+1422                     Scheduler           SWITCH_IN
+1422                     IdleTask            SWITCH_IN
+1428                     Scheduler           SWITCH_IN
+1428                     IdleTask            SWITCH_IN
+1431                     SerialTask          SWITCH_IN
+73                       SerialTask          EVENT_BUFFER_OCCUPANCY
+25648156                 SerialTask          TOTAL_MICRO
+1431                     IdleTask            SWITCH_IN
+1434                     Scheduler           SWITCH_IN
+1434                     IdleTask            SWITCH_IN
+1440                     Scheduler           SWITCH_IN
+1440                     IdleTask            SWITCH_IN
+1443                     SerialTask          SWITCH_IN
+69                       SerialTask          EVENT_BUFFER_OCCUPANCY
+25863148                 SerialTask          TOTAL_MICRO
+1443                     IdleTask            SWITCH_IN
+1446                     Scheduler           SWITCH_IN
+1446                     IdleTask            SWITCH_IN
+1452                     Scheduler           SWITCH_IN
+1452                     IdleTask            SWITCH_IN
+1455                     SerialTask          SWITCH_IN
+65                       SerialTask          EVENT_BUFFER_OCCUPANCY
+26078136                 SerialTask          TOTAL_MICRO
+1455                     IdleTask            SWITCH_IN
+1458                     Scheduler           SWITCH_IN
+1458                     IdleTask            SWITCH_IN
+1464                     Scheduler           SWITCH_IN
+1464                     IdleTask            SWITCH_IN
+1467                     SerialTask          SWITCH_IN
+61                       SerialTask          EVENT_BUFFER_OCCUPANCY
+26293128                 SerialTask          TOTAL_MICRO
+1467                     IdleTask            SWITCH_IN
+1470                     Scheduler           SWITCH_IN
+1470                     IdleTask            SWITCH_IN
+1476                     Scheduler           SWITCH_IN
+1476                     IdleTask            SWITCH_IN
+1479                     SerialTask          SWITCH_IN
+57                       SerialTask          EVENT_BUFFER_OCCUPANCY
+26508108                 SerialTask          TOTAL_MICRO
+1479                     IdleTask            SWITCH_IN
+1482                     Scheduler           SWITCH_IN
+1482                     IdleTask            SWITCH_IN
+1488                     Scheduler           SWITCH_IN
+1488                     IdleTask            SWITCH_IN
+1491                     SerialTask          SWITCH_IN
+53                       SerialTask          EVENT_BUFFER_OCCUPANCY
+26723092                 SerialTask          TOTAL_MICRO
+1491                     IdleTask            SWITCH_IN
+1494                     Scheduler           SWITCH_IN
+1494                     IdleTask            SWITCH_IN
+1500                     Scheduler           SWITCH_IN
+1500                     IdleTask            SWITCH_IN
+1503                     SerialTask          SWITCH_IN
+49                       SerialTask          EVENT_BUFFER_OCCUPANCY
+26938080                 SerialTask          TOTAL_MICRO
+1503                     IdleTask            SWITCH_IN
+1506                     Scheduler           SWITCH_IN
+1506                     IdleTask            SWITCH_IN
+1510                     PeriodicTask_1      SWITCH_IN
+1512                     Scheduler           SWITCH_IN
+1512                     PeriodicTask_1      SWITCH_IN
+1518                     Scheduler           SWITCH_IN
+1518                     PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      TAKE_RESOURCE
+1524                     Scheduler           SWITCH_IN
+1524                     PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      GIVE_RESOURCE
+1530                     Scheduler           SWITCH_IN
+1530                     PeriodicTask_1      SWITCH_IN
+1536                     Scheduler           SWITCH_IN
+1536                     PeriodicTask_1      SWITCH_IN
+1537                     SerialTask          SWITCH_IN
+56                       SerialTask          EVENT_BUFFER_OCCUPANCY
+27560440                 SerialTask          TOTAL_MICRO
+1537                     IdleTask            SWITCH_IN
+1542                     Scheduler           SWITCH_IN
+1542                     IdleTask            SWITCH_IN
+1548                     Scheduler           SWITCH_IN
+1548                     IdleTask            SWITCH_IN
+1549                     SerialTask          SWITCH_IN
+52                       SerialTask          EVENT_BUFFER_OCCUPANCY
+27762480                 SerialTask          TOTAL_MICRO
+1549                     IdleTask            SWITCH_IN
+1550                     PeriodicTask_2      SWITCH_IN
+1554                     Scheduler           SWITCH_IN
+1554                     PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      TAKE_RESOURCE
+1560                     Scheduler           SWITCH_IN
+1560                     PeriodicTask_2      SWITCH_IN
+1566                     Scheduler           SWITCH_IN
+1566                     PeriodicTask_2      SWITCH_IN
+2                        PeriodicTask_2      GIVE_RESOURCE
+1572                     Scheduler           SWITCH_IN
+1572                     PeriodicTask_2      SWITCH_IN
+1577                     SerialTask          SWITCH_IN
+55                       SerialTask          EVENT_BUFFER_OCCUPANCY
+28277228                 SerialTask          TOTAL_MICRO
+1577                     IdleTask            SWITCH_IN
+1578                     Scheduler           SWITCH_IN
+1578                     IdleTask            SWITCH_IN
+1584                     Scheduler           SWITCH_IN
+1584                     IdleTask            SWITCH_IN
+1589                     SerialTask          SWITCH_IN
+51                       SerialTask          EVENT_BUFFER_OCCUPANCY
+28479428                 SerialTask          TOTAL_MICRO
+1589                     IdleTask            SWITCH_IN
+1590                     Scheduler           SWITCH_IN
+1590                     IdleTask            SWITCH_IN
+1596                     Scheduler           SWITCH_IN
+1596                     IdleTask            SWITCH_IN
+1601                     SerialTask          SWITCH_IN
+47                       SerialTask          EVENT_BUFFER_OCCUPANCY
+28694420                 SerialTask          TOTAL_MICRO
+1601                     IdleTask            SWITCH_IN
+1602                     Scheduler           SWITCH_IN
+1602                     IdleTask            SWITCH_IN
+1608                     Scheduler           SWITCH_IN
+1608                     IdleTask            SWITCH_IN
+1613                     SerialTask          SWITCH_IN
+43                       SerialTask          EVENT_BUFFER_OCCUPANCY
+28909420                 SerialTask          TOTAL_MICRO
+1613                     IdleTask            SWITCH_IN
+1614                     Scheduler           SWITCH_IN
+1614                     IdleTask            SWITCH_IN
+1620                     Scheduler           SWITCH_IN
+1620                     IdleTask            SWITCH_IN
+1625                     SerialTask          SWITCH_IN
+39                       SerialTask          EVENT_BUFFER_OCCUPANCY
+29124420                 SerialTask          TOTAL_MICRO
+1625                     IdleTask            SWITCH_IN
+1626                     Scheduler           SWITCH_IN
+1626                     IdleTask            SWITCH_IN
+1632                     Scheduler           SWITCH_IN
+1632                     IdleTask            SWITCH_IN
+1637                     SerialTask          SWITCH_IN
+35                       SerialTask          EVENT_BUFFER_OCCUPANCY
+29339408                 SerialTask          TOTAL_MICRO
+1637                     IdleTask            SWITCH_IN
+1638                     Scheduler           SWITCH_IN
+1638                     IdleTask            SWITCH_IN
+1640                     PeriodicTask_3      SWITCH_IN
+1644                     Scheduler           SWITCH_IN
+1644                     PeriodicTask_3      SWITCH_IN
+1650                     Scheduler           SWITCH_IN
+1650                     PeriodicTask_3      SWITCH_IN
+1656                     Scheduler           SWITCH_IN
+1656                     PeriodicTask_3      SWITCH_IN
+1657                     SerialTask          SWITCH_IN
+36                       SerialTask          EVENT_BUFFER_OCCUPANCY
+29707860                 SerialTask          TOTAL_MICRO
+1657                     IdleTask            SWITCH_IN
+1662                     Scheduler           SWITCH_IN
+1662                     IdleTask            SWITCH_IN
+1668                     Scheduler           SWITCH_IN
+1668                     IdleTask            SWITCH_IN
+1669                     SerialTask          SWITCH_IN
+32                       SerialTask          EVENT_BUFFER_OCCUPANCY
+29913000                 SerialTask          TOTAL_MICRO
+1669                     IdleTask            SWITCH_IN
+1674                     Scheduler           SWITCH_IN
+1674                     IdleTask            SWITCH_IN
+1680                     Scheduler           SWITCH_IN
+1680                     IdleTask            SWITCH_IN
+1681                     SerialTask          SWITCH_IN
+28                       SerialTask          EVENT_BUFFER_OCCUPANCY
+30127996                 SerialTask          TOTAL_MICRO
+1681                     IdleTask            SWITCH_IN
+1686                     Scheduler           SWITCH_IN
+1686                     IdleTask            SWITCH_IN
+1692                     Scheduler           SWITCH_IN
+1692                     IdleTask            SWITCH_IN
+1693                     SerialTask          SWITCH_IN
+24                       SerialTask          EVENT_BUFFER_OCCUPANCY
+30342988                 SerialTask          TOTAL_MICRO
+1693                     IdleTask            SWITCH_IN
+1698                     Scheduler           SWITCH_IN
+1698                     IdleTask            SWITCH_IN
+1704                     Scheduler           SWITCH_IN
+1704                     IdleTask            SWITCH_IN
+1705                     SerialTask          SWITCH_IN
+20                       SerialTask          EVENT_BUFFER_OCCUPANCY
+30557972                 SerialTask          TOTAL_MICRO
+1705                     IdleTask            SWITCH_IN
+1710                     Scheduler           SWITCH_IN
+1710                     IdleTask            SWITCH_IN
+1716                     Scheduler           SWITCH_IN
+1716                     IdleTask            SWITCH_IN
+1717                     SerialTask          SWITCH_IN
+16                       SerialTask          EVENT_BUFFER_OCCUPANCY
+30772956                 SerialTask          TOTAL_MICRO
+1717                     IdleTask            SWITCH_IN
+1722                     Scheduler           SWITCH_IN
+1722                     IdleTask            SWITCH_IN
+1728                     Scheduler           SWITCH_IN
+1728                     IdleTask            SWITCH_IN
+1729                     SerialTask          SWITCH_IN
+12                       SerialTask          EVENT_BUFFER_OCCUPANCY
+30987936                 SerialTask          TOTAL_MICRO
+1729                     IdleTask            SWITCH_IN
+1734                     Scheduler           SWITCH_IN
+1734                     IdleTask            SWITCH_IN
+1740                     Scheduler           SWITCH_IN
+1740                     IdleTask            SWITCH_IN
+1741                     SerialTask          SWITCH_IN
+8                        SerialTask          EVENT_BUFFER_OCCUPANCY
+31202916                 SerialTask          TOTAL_MICRO
+1741                     IdleTask            SWITCH_IN
+1746                     Scheduler           SWITCH_IN
+1746                     IdleTask            SWITCH_IN
+1750                     PeriodicTask_1      SWITCH_IN
+1752                     Scheduler           SWITCH_IN
+1752                     PeriodicTask_1      SWITCH_IN
+1758                     Scheduler           SWITCH_IN
+1758                     PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      TAKE_RESOURCE
+1764                     Scheduler           SWITCH_IN
+1764                     PeriodicTask_1      SWITCH_IN
+1                        PeriodicTask_1      GIVE_RESOURCE
+1770                     Scheduler           SWITCH_IN
+1770                     PeriodicTask_1      SWITCH_IN
+1776                     Scheduler           SWITCH_IN
+1776                     PeriodicTask_1      SWITCH_IN
+1777                     SerialTask          SWITCH_IN
+17                       SerialTask          EVENT_BUFFER_OCCUPANCY
+31861112                 SerialTask          TOTAL_MICRO
+1777                     IdleTask            SWITCH_IN
+1782                     Scheduler           SWITCH_IN
+1782                     IdleTask            SWITCH_IN
+1788                     Scheduler           SWITCH_IN
+1788                     IdleTask            SWITCH_IN
+1789                     SerialTask          SWITCH_IN
+13                       SerialTask          EVENT_BUFFER_OCCUPANCY
+32063120                 SerialTask          TOTAL_MICRO
+1789                     IdleTask            SWITCH_IN
+1794                     Scheduler           SWITCH_IN
+1794                     IdleTask            SWITCH_IN
+1800                     Scheduler           SWITCH_IN
+1800                     IdleTask            SWITCH_IN
+1801                     SerialTask          SWITCH_IN
+9                        SerialTask          EVENT_BUFFER_OCCUPANCY
+32278108                 SerialTask          TOTAL_MICRO
+142600                   SerialTask          TASK_MICRO
+make: *** [Makefile:25: run] Interrupt

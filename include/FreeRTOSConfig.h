@@ -90,12 +90,33 @@ unsigned long micros(void);
 
 #endif /* schedDEBUG */
 
+#define schedPIP 1
+#define schedPCP 2
+#define schedRESOURCES schedPCP
+
+#if (schedRESOURCES == schedPIP || schedRESOURCES == schedPCP)
+// 251 in Arduino_FreeRTOS.h overriding INCLUDE_xSemaphoreGetMutexHolder
+#undef INCLUDE_xQueueGetMutexHolder
+#define INCLUDE_xQueueGetMutexHolder 1
+
+// 1146 semphr.h
+#undef INCLUDE_xSemaphoreGetMutexHolder
+#define INCLUDE_xSemaphoreGetMutexHolder 1
+
+/* This config enables round robin time slicing
+ * every software tick. For IPCP, we want to make sure
+ * that a task with equal priority can not preempt an
+ * already running task becasue we want to prevent
+ * deadlock. I'm setting this from 1 to 0. */
+#define configUSE_TIME_SLICING 0
+#endif /* schedRESOURCES */
+
 #define configUSE_16_BIT_TICKS 1
 
 #define configUSE_MUTEXES 1
 #define configUSE_RECURSIVE_MUTEXES 1
 #define configUSE_COUNTING_SEMAPHORES 1
-#define configUSE_TIME_SLICING 1
+
 #define configUSE_QUEUE_SETS 0
 #define configUSE_MALLOC_FAILED_HOOK 1
 

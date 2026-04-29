@@ -7,6 +7,7 @@
 
 #if (schedDEBUG == 1)
 #define schedDEBUG_HEALTH 1
+#define schedDEBUG_RESOURCE 1
 // Must be power of 2
 #define schedEVENT_ARRAY_SIZE 128
 #endif /* schedDEBUG */
@@ -63,6 +64,43 @@ typedef struct xExtended_TCB {
 #endif /* schedDEBUG_HEALTH */
 } SchedTCB_t;
 
+#if (schedRESOURCES == schedPIP || schedRESOURCES == schedPCP)
+
+typedef struct xResource {
+  // User provided variables
+  void *pxResourceHandle;
+  size_t xTaskCount;
+
+  // Scheduler variables
+  SemaphoreHandle_t xSemaphoreHandle;
+
+  TaskHandle_t pxTaskHandle;
+
+#if (schedRESOURCES == schedPIP)
+  BaseType_t xCurrPrio;
+#endif /* schedPCP */
+
+#if (schedRESOURCES == schedPCP)
+  BaseType_t xPrioCeil;
+#endif /* schedPCP */
+
+} Resource_t;
+
+#define schedMAX_RESOURCES 5
+
+static Resource_t xResourceArray[schedMAX_RESOURCES] = {{0}};
+static TaskHandle_t *xResourceTaskArray[schedMAX_RESOURCES]
+                                       [schedMAX_NUMBER_OF_PERIODIC_TASKS] = {
+                                           {NULL}};
+static void prvInitResourceArrays();
+static BaseType_t prvFindEmptyResourceIdx(void);
+static BaseType_t prvGetResourceIndexFromHandle(void *xResourceHandle);
+
+#if (schedRESOURCES == schedPCP)
+static void prvSetResourcePrioCeil();
+#endif
+#endif /* schedPIP */
+
 #if (schedDEBUG == 1)
 typedef enum EventType {
   SUSPEND,
@@ -72,12 +110,15 @@ typedef enum EventType {
   EVENT_BUFFER_OCCUPANCY,
   TOTAL_MICRO,
   TASK_MICRO,
-  TASK_JOBS
+  TASK_JOBS,
+  TAKE_RESOURCE,
+  GIVE_RESOURCE,
+  BLOCKED_RESOURCE
 } EventType_t;
 
 typedef struct EventReport {
-  uint8_t xSync : 5;      // Use extra space as a sync
-  uint8_t xEventType : 3; // Split this since we only have 4 options
+  uint8_t xSync : 4;      // Use extra space as a sync
+  uint8_t xEventType : 4; // Split this since we only have 4 options
   uint8_t xTaskID;
   uint32_t xEventTick;
 } EventReport_t;
@@ -151,10 +192,10 @@ static void prvPeriodicTaskRecreate(SchedTCB_t *pxTCB);
 #endif /* schedUSE_TIMING_ERROR_DETECTION_DEADLINE */
 
 #endif /* schedUSE_TIMING_ERROR_DETECTION_DEADLINE ||                          \
-          schedUSE_TIMING_ERROR_DETECTION_EXECUTION_TIME */
+              schedUSE_TIMING_ERROR_DETECTION_EXECUTION_TIME */
 
 #endif /* configUSE_TICK_HOOK && INCLUDE_xTaskGetIdleTaskHandle &&             \
-          INCLUDE_xTaskGetCurrentTaskHandle */
+              INCLUDE_xTaskGetCurrentTaskHandle */
 
 #endif /* schedUSE_SCHEDULER_TASK */
 
@@ -162,10 +203,16 @@ static void prvPeriodicTaskRecreate(SchedTCB_t *pxTCB);
 static void prvAddEvent(TaskHandle_t pxTaskHandle, EventType_t pxEventType,
                         TickType_t pxTickCount);
 #endif /* schedDEBUG */
-/* ================= USER-RAN STARTUP FUNCTIONS ========================= */
+
+/* ================= USER SPACE STARTUP FUNCTIONS ========================= */
 
 /* Initialize schedule tracking variable (xTCBArray) */
-void vSchedulerInit(void) { prvInitTCBArray(); }
+void vSchedulerInit(void) {
+  prvInitTCBArray();
+#if (schedRESOURCES == schedPIP || schedRESOURCES == schedPCP)
+  prvInitResourceArrays();
+#endif /* schedRESOURCES */
+}
 
 /* Creates a periodic task */
 void vSchedulerPeriodicTaskCreate(TaskFunction_t pvTaskCode, const char *pcName,
@@ -220,9 +267,9 @@ void vSchedulerPeriodicTaskCreate(TaskFunction_t pvTaskCode, const char *pcName,
 
 #if (schedUSE_TIMING_ERROR_DETECTION_EXECUTION_TIME == 1)
   // Set to 0 after pxTaskCode execution, incremented every tick the task is
-  // running by vApplicationTickHook. Set to 0 if missed deadline and recreated.
-  // Set to 0 if it is found to be greater than the expected worst case
-  // execution time and the xMaxExecTimeExceeded flag is set.
+  // running by vApplicationTickHook. Set to 0 if missed deadline and
+  // recreated. Set to 0 if it is found to be greater than the expected
+  // worst case execution time and the xMaxExecTimeExceeded flag is set.
   pxNewTCB->xExecTime = 0;
 
   // Initialize suspended and exceed time to FALSE. These will be
@@ -259,8 +306,8 @@ void vSchedulerPeriodicTaskDelete(TaskHandle_t xTaskHandle) {
   vTaskDelete(xTaskHandle);
 }
 
-/* Starts scheduling tasks. All periodic tasks (including polling server) must
- * have been created with API function before calling this function. */
+/* Starts scheduling tasks. All periodic tasks (including polling server)
+ * must have been created with API function before calling this function. */
 void vSchedulerStart(void) {
 
 #if (schedSCHEDULING_POLICY == schedSCHEDULING_POLICY_RMS ||                   \
@@ -274,18 +321,202 @@ void vSchedulerStart(void) {
 
   prvCreateAllTasks();
 
+#if (schedRESOURCES == schedPCP)
+  prvSetResourcePrioCeil();
+#endif /* schedRESOURCES */
+
   xSystemStartTime = xTaskGetTickCount();
 
   vTaskStartScheduler();
 }
 
+/* ================= USER SPACE RESOURCE FUNCTIONS ========================= */
+
+#if (schedRESOURCES == schedPIP || schedRESOURCES == schedPCP)
+void vSchedulerResourceRegister(void *pxResourceHandle,
+                                TaskHandle_t **pxTaskHandleArray,
+                                BaseType_t xTaskCount) {
+  BaseType_t xEmptyIdx = prvFindEmptyResourceIdx();
+  Resource_t *xResource = &xResourceArray[xEmptyIdx];
+  xResource->pxResourceHandle = pxResourceHandle;
+  for (BaseType_t idx = 0; idx < xTaskCount; idx++) {
+    xResourceTaskArray[xEmptyIdx][idx] = pxTaskHandleArray[idx];
+  }
+  xResource->xTaskCount = xTaskCount;
+  xResource->xSemaphoreHandle = xSemaphoreCreateMutex();
+}
+
+/* I considered the criticality of this block of code.
+ * I was worried about a race condition and preemption of
+ * tasks within this block of code. For example, a task
+ * might get through the check for a current holding task,
+ * but then might get preempted, and by the time it gets
+ * to the actual SemaphoreTake function, it would have
+ * an incomplete picture.
+ *
+ * However, in this case, if a
+ * task gets preempted inside the code block, that means
+ * a task with equal or higher priority preempted it. This
+ * means that if a task "misses" the priority comparison,
+ * it won't matter because the condition would have resolved
+ * false by definition of the preemption requirements.
+ *
+ * Either way, this implementation should be none-breaking,
+ * meaning the sempahore should still work regardless
+ * of what happens before it.
+ * */
+void vSchedulerSemaphoreTake(void *pxResourceHandle) {
+  BaseType_t xResourceIdx = prvGetResourceIndexFromHandle(pxResourceHandle);
+  Resource_t *xResource = &xResourceArray[xResourceIdx];
+
+  TaskHandle_t xTaskHandle = xTaskGetCurrentTaskHandle();
+  BaseType_t xTaskPriority = uxTaskPriorityGet(xTaskHandle);
+
+#if (schedRESOURCES == schedPIP)
+
+  /* This needs to us xSemaphoreGetMutexHolder to handle the race condition
+   * between two tasks wanting the same priority. Either a low priority task
+   * will "win" and get the semaphore, then get preempted, and
+   * xSemaphoreGetMutexHolder will return the low priority task, or the low
+   * priority task will get preempted before it acquires the mutex, and the
+   * preempting task must have a greater priority, so the priority check
+   * would resolve to false anyways and it is not a problem that the low
+   * priority task may miss the priority inheritance code section. */
+  TaskHandle_t xHolderTask =
+      xSemaphoreGetMutexHolder(xResource->xSemaphoreHandle);
+
+  if (xHolderTask != NULL && xHolderTask != xTaskHandle) {
+    // A task is currently holding the mutex and it is not this
+    // task
+    BaseType_t xHolderPriority = uxTaskPriorityGet(xHolderTask);
+
+    if (xTaskPriority > xHolderPriority) {
+      // If the requester task has higher priority than
+      // the holder task, set the holder task to the
+      // higher priority
+      vTaskPrioritySet(xHolderTask, xTaskPriority);
+      xResource->xCurrPrio = xTaskPriority;
+    }
+  }
+
+#endif /* schedPIP */
+
+#if (schedRESOURCES == schedPCP)
+  /* I changed configUSE_TIME_SLICING in FreeRTOS.h so that
+   * FreeRTOS does not use round robin and will not preempt
+   * a task with equal priority. This preserves the IPCP
+   * deadlock prevention. Theoretically, if we run this line
+   * of code, we semaphore should not be taken. */
+  if (xTaskPriority < xResource->xPrioCeil) {
+    vTaskPrioritySet(xTaskHandle, xResource->xPrioCeil);
+  }
+
+  /* Case: Low priority task (prio 1) gets to this point and
+   * sets its prio to a resource ceiling (prio 2). It can no
+   * longer get preempted by a task with priority <= 2.
+   * However, High priority task (prio 3) can preempt the low
+   * priority task. If that high priority task wants the same
+   * resource, it will get to xSemaphoreTake before the low
+   * priority task does.
+   *
+   * Does this break IPCP? Well the high priority task
+   * will not get preempted until it finishes. If another
+   * task with prio 2 wants the resource, one of the tasks
+   * will "win". Since I disabled round-robin, the prio 2
+   * tasks won't preempt each other. In all attempts, the
+   * xSemaphoreTake does not block as expected.
+   */
+#endif /* schedPCP */
+
+  // 1696 semphr.h
+  // pxQueue->u.xSemaphore.xMutexHolder = pvTaskIncrementMutexHeldCount();
+
+  EventReport_t xResourceEvent = {0};
+
+  if (xSemaphoreTake(xResource->xSemaphoreHandle, 0) == pdFALSE) {
+#if schedDEBUG_RESOURCE
+
+    xResourceEvent.xEventType = BLOCKED_RESOURCE;
+    xResourceEvent.xTaskID = prvGetTCBIndexFromHandle(xTaskHandle);
+    xResourceEvent.xEventTick = xResourceIdx + 1;
+    prvWriteEvent(xResourceEvent);
+
+    xSemaphoreTake(xResource->xSemaphoreHandle, portMAX_DELAY);
+
+#endif /* schedDEBUG_RESOURCE */
+  }
+  // Tracking purposes only, can't be relied on for atomicity
+  // if a task gets preempted between the previous line and
+  // this line
+  xResource->pxTaskHandle = xTaskHandle;
+
+#if (schedRESOURCES == schedPIP)
+  // Whoever just gave us this set prio to 0, setting
+  // it to the prio of this task
+  xResource->xCurrPrio = xTaskPriority;
+#endif /* schedRESOURCES */
+
+#if schedDEBUG_RESOURCE
+
+  xResourceEvent.xEventType = TAKE_RESOURCE;
+  xResourceEvent.xTaskID = prvGetTCBIndexFromHandle(xTaskHandle);
+  xResourceEvent.xEventTick = xResourceIdx + 1;
+  prvWriteEvent(xResourceEvent);
+
+#endif /* schedDEBUG_RESOURCE */
+}
+
+void vSchedulerSemaphoreGive(void *pxResourceHandle) {
+  BaseType_t xResourceIdx = prvGetResourceIndexFromHandle(pxResourceHandle);
+  Resource_t *xResource = &xResourceArray[xResourceIdx];
+  TaskHandle_t xTaskHandle = xTaskGetCurrentTaskHandle();
+
+  xResource->pxTaskHandle = NULL;
+
+#if (schedRESOURCES == schedPIP)
+  xResource->xCurrPrio = 0;
+#endif /* schedPIP */
+
+  xSemaphoreGive(xResource->xSemaphoreHandle);
+
+  BaseType_t xTaskIdx = prvGetTCBIndexFromHandle(xTaskHandle);
+  BaseType_t xNextPrio = xTCBArray[xTaskIdx].uxPriority;
+  for (BaseType_t idx = 0; idx < schedMAX_RESOURCES; idx++) {
+#if (schedRESOURCES == schedPIP)
+    if (xResourceArray[idx].pxTaskHandle == xTaskHandle &&
+        xResourceArray[idx].xCurrPrio > xNextPrio) {
+      xNextPrio = xResourceArray[idx].xCurrPrio;
+    }
+#endif /* schedPIP */
+#if (schedRESOURCES == schedPCP)
+    if (xResourceArray[idx].pxTaskHandle == xTaskHandle &&
+        xResourceArray[idx].xPrioCeil > xNextPrio) {
+      xNextPrio = xResourceArray[idx].xPrioCeil;
+    }
+#endif /* schedPCP */
+  }
+
+#if schedDEBUG_RESOURCE
+
+  EventReport_t xResourceEvent = {0};
+  xResourceEvent.xEventType = GIVE_RESOURCE;
+  xResourceEvent.xTaskID = prvGetTCBIndexFromHandle(xTaskHandle);
+  xResourceEvent.xEventTick = xResourceIdx + 1;
+  prvWriteEvent(xResourceEvent);
+
+#endif /* schedDEBUG_RESOURCE */
+
+  vTaskPrioritySet(xTaskHandle, xNextPrio);
+}
+#endif /* schedRESOURCES */
+
 /* ================= ARRAY MANAGEMENT FUNCTIONS ========================= */
 
 /* Set all xInUse flags to 0 for the whole TCBArray. From cold boot, this
- * appears redudant, but it may be useful in a warm boot scenario where the .bss
- * memory is not reset to 0. This flag effectively acts as a "clear" mechanism
- * where the rest of the fields are considered invalid if xInUse is set to
- * pdFALSE. */
+ * appears redudant, but it may be useful in a warm boot scenario where the
+ * .bss memory is not reset to 0. This flag effectively acts as a "clear"
+ * mechanism where the rest of the fields are considered invalid if xInUse
+ * is set to pdFALSE. */
 static void prvInitTCBArray(void) {
   UBaseType_t uxIndex;
   for (uxIndex = 0; uxIndex < schedMAX_NUMBER_OF_PERIODIC_TASKS; uxIndex++) {
@@ -293,8 +524,8 @@ static void prvInitTCBArray(void) {
   }
 }
 
-/* Find index for an empty entry in xTCBArray. Returns -1 if there is no empty
- * entry. */
+/* Find index for an empty entry in xTCBArray. Returns -1 if there is no
+ * empty entry. */
 static BaseType_t prvFindEmptyElementIndexTCB(void) {
   UBaseType_t uxIndex;
   for (uxIndex = 0; uxIndex < schedMAX_NUMBER_OF_PERIODIC_TASKS; uxIndex++) {
@@ -337,7 +568,43 @@ static BaseType_t prvGetTCBIndexFromHandle(TaskHandle_t xTaskHandle) {
   return -1;
 }
 
-/* ================= REQUIRED SCHEDULE FUNCTIONS ========================= */
+#if (schedRESOURCES == schedPIP || schedRESOURCES == schedPCP)
+/* ================= RESOURCE ARRAY MANAGEMENT FUNCTIONS ================== */
+
+static void prvInitResourceArrays() {
+  for (BaseType_t idx = 0; idx < schedRESOURCES; idx++) {
+    xResourceArray[idx].xTaskCount = 0;
+  }
+}
+
+/* Find index for an empty entry in xTCBArray. Returns -1 if there is no
+ * empty entry. */
+static BaseType_t prvFindEmptyResourceIdx(void) {
+  UBaseType_t uxIndex;
+  for (uxIndex = 0; uxIndex < schedMAX_RESOURCES; uxIndex++) {
+    if (xResourceArray[uxIndex].xTaskCount == 0) {
+      return uxIndex;
+    }
+  }
+  return -1;
+}
+
+/* Returns index position in xTCBArray of TCB with same task handle as
+ * parameter. */
+static BaseType_t prvGetResourceIndexFromHandle(void *xResourceHandle) {
+  for (BaseType_t xIterator = 0; xIterator < schedMAX_RESOURCES; xIterator++) {
+    if (xResourceArray[xIterator].xTaskCount != 0 &&
+        xResourceArray[xIterator].pxResourceHandle == xResourceHandle) {
+      return xIterator;
+    }
+  }
+  return -1;
+}
+
+#endif /* schedRESOURCES */
+
+/* ================= REQUIRED SCHEDULE FUNCTIONS =========================
+ */
 
 /* Task code wrapper. Every xTaskCreate uses this function.
  * The wrapper identifies which task should be run
@@ -357,17 +624,16 @@ static void prvPeriodicTaskCode(void *pvParameters) {
 
   if (pxThisTask->xExecutedOnce == pdFALSE) {
 
-    if (pxThisTask->xReleaseTime > 0) {
-      TickType_t xTempSystemStartTime = xSystemStartTime;
-      vTaskDelayUntil(&xTempSystemStartTime, pxThisTask->xReleaseTime);
-    }
-
     pxThisTask->xLastWakeTime = xSystemStartTime + pxThisTask->xReleaseTime;
 
 #if (schedUSE_TIMING_ERROR_DETECTION_DEADLINE == 1)
     pxThisTask->xAbsoluteDeadline =
         pxThisTask->xLastWakeTime + pxThisTask->xRelativeDeadline;
 #endif /* schedUSE_TIMING_ERROR_DETECTION_DEADLINE */
+    if (pxThisTask->xReleaseTime > 0) {
+      TickType_t xTempSystemStartTime = xSystemStartTime;
+      xTaskDelayUntil(&xTempSystemStartTime, pxThisTask->xReleaseTime);
+    }
 
     pxThisTask->xExecutedOnce = pdTRUE;
   }
@@ -467,9 +733,9 @@ static void prvSetFixedPriorities(void) {
 
 #if (schedSCHEDULING_POLICY == schedSCHEDULING_POLICY_DMS)
 
-      // If this task's priority is not set and the relative DEADLINE is less
-      // than the current shortest DEADLINE, set this task as the current
-      // shortest-DEADLINE task without a priority assignment.
+      // If this task's priority is not set and the relative DEADLINE is
+      // less than the current shortest DEADLINE, set this task as the
+      // current shortest-DEADLINE task without a priority assignment.
       if (pxTCB->xPriorityIsSet == pdFALSE &&
           pxTCB->xRelativeDeadline < xShortest) {
         xShortest = pxTCB->xRelativeDeadline;
@@ -483,11 +749,12 @@ static void prvSetFixedPriorities(void) {
     // both assigned the same priority
     if (xShortest != xPreviousShortest) {
       // Make sure priority doesn't fall below zero. With the scheduling
-      // task having the second-highest priority (configMAX_PRIORITIES - 1), and
-      // every task having a lower piroirty than that (schedSCHEDULER_PRIORITY -
-      // 1), that leaves the highest-priority task to be 2. This current code
-      // will assign priority 2 to the highest-priority task, and priority 1 to
-      // the second-highest, and priority 0 to the rest.
+      // task having the second-highest priority (configMAX_PRIORITIES - 1),
+      // and every task having a lower piroirty than that
+      // (schedSCHEDULER_PRIORITY - 1), that leaves the highest-priority
+      // task to be 2. This current code will assign priority 2 to the
+      // highest-priority task, and priority 1 to the second-highest, and
+      // priority 0 to the rest.
       if (xHighestPriority > 0) {
         xHighestPriority--;
       }
@@ -499,6 +766,54 @@ static void prvSetFixedPriorities(void) {
   }
 }
 #endif /* schedSCHEDULING_POLICY */
+
+/* ================= PRIO CEIL FUNCTION ========================= */
+
+#if (schedRESOURCES == schedPCP)
+
+static void prvSetResourcePrioCeil() {
+  // Iterate through all resource structs
+  for (BaseType_t resIdx = 0; resIdx < schedMAX_RESOURCES; resIdx++) {
+    BaseType_t maxPrio = 0;
+
+    // Iterate through all task structs
+    for (BaseType_t taskIdx = 0; taskIdx < schedMAX_NUMBER_OF_PERIODIC_TASKS;
+         taskIdx++) {
+
+      // If this task struct is in use, proceed
+      if (xTCBArray[taskIdx].xInUse) {
+
+        // Iterate through the Resource -> Task Array struct
+        // 2D array, first index is resource, second is a pointer
+        // to a task handle (matches pxTaskHandle in task struct)
+        for (BaseType_t resTaskIdx = 0;
+             resTaskIdx < xResourceArray[resIdx].xTaskCount; resTaskIdx++) {
+
+          // If we find this task associated to the resource
+          if (*xTCBArray[taskIdx].pxTaskHandle ==
+              *xResourceTaskArray[resIdx][resTaskIdx]) {
+
+            // If the associated task's priority is greater than
+            // the current max priority of the resource, set
+            // maxPrio
+            if (xTCBArray[taskIdx].uxPriority > maxPrio) {
+              maxPrio = xTCBArray[taskIdx].uxPriority;
+            }
+
+            // We found the task, so we can break
+            break;
+          }
+        }
+      }
+    }
+
+    // Set the priority ceiling to the maximum priority of
+    // all associated task priorities
+    xResourceArray[resIdx].xPrioCeil = maxPrio;
+  }
+}
+
+#endif /* schedRESOURCES */
 
 #if (schedUSE_SCHEDULER_TASK == 1)
 
@@ -519,25 +834,12 @@ static void prvSetFixedPriorities(void) {
  * for deadline checks (schedSCHEDULER_TASK_PERIOD).
  */
 void vApplicationTickHook(void) {
-  SchedTCB_t *pxCurrentTask;
   TaskHandle_t xCurrentTaskHandle = xTaskGetCurrentTaskHandle();
-  configASSERT(xCurrentTaskHandle != nullptr);
-
-  UBaseType_t flag = 0;
-  BaseType_t xIndex;
-  BaseType_t prioCurrentTask = uxTaskPriorityGet(xCurrentTaskHandle);
-
-  for (xIndex = 0; xIndex < xTaskCounter; xIndex++) {
-    pxCurrentTask = &xTCBArray[xIndex];
-    if (pxCurrentTask->uxPriority == prioCurrentTask) {
-      flag = 1;
-      break;
-    }
-  }
+  BaseType_t idx = prvGetTCBIndexFromHandle(xCurrentTaskHandle);
 
 #if (schedUSE_TIMING_ERROR_DETECTION_EXECUTION_TIME == 1)
-  if (xCurrentTaskHandle != xSchedulerHandle &&
-      xCurrentTaskHandle != xTaskGetIdleTaskHandle() && flag == 1) {
+  if (idx != -1) {
+    SchedTCB_t *pxCurrentTask = &xTCBArray[idx];
     pxCurrentTask->xExecTime++;
 
     if (pxCurrentTask->xMaxExecTime <= pxCurrentTask->xExecTime + 1) {
@@ -598,7 +900,7 @@ static void prvCreateSchedulerTask(void) {
 #if (schedDEBUG == 1)
   taskENTER_CRITICAL();
   for (uint8_t idx = 0; idx < schedEVENT_ARRAY_SIZE; idx++) {
-    xEventReportArray[idx].xSync = 0x15;
+    xEventReportArray[idx].xSync = 0b1011;
   }
   taskEXIT_CRITICAL();
   xTaskCreate((TaskFunction_t)prvSerialTask, "Serial", 300, NULL, 1,
@@ -650,7 +952,8 @@ void prvSerialTask(void *pvParameters) {
     uint32_t ulTotalRunTime;
 
     // This returns the actual number of tasks but we pass a buffer based on
-    // the maximum number of tasks plus 5 for schedule, serial and other tasks
+    // the maximum number of tasks plus 5 for schedule, serial and other
+    // tasks
     UBaseType_t uxRealTaskCount = uxTaskGetSystemState(
         pxTaskStatusArray, schedMAX_NUMBER_OF_PERIODIC_TASKS + 5,
         &ulTotalRunTime);
@@ -800,10 +1103,10 @@ static void prvPeriodicTaskRecreate(SchedTCB_t *pxTCB) {
 #endif /* schedUSE_TIMING_ERROR_DETECTION_DEADLINE */
 
 #endif /* schedUSE_TIMING_ERROR_DETECTION_DEADLINE ||                          \
-          schedUSE_TIMING_ERROR_DETECTION_EXECUTION_TIME */
+              schedUSE_TIMING_ERROR_DETECTION_EXECUTION_TIME */
 
 #endif /* configUSE_TICK_HOOK && INCLUDE_xTaskGetIdleTaskHandle &&             \
-          INCLUDE_xTaskGetCurrentTaskHandle */
+              INCLUDE_xTaskGetCurrentTaskHandle */
 
 #endif /* schedUSE_SCHEDULER_TASK */
 
@@ -851,10 +1154,10 @@ static void prvWriteEvent(EventReport_t xEventReport) {
 #if (configUSE_TRACE_FACILITY == 1)
 extern "C" {
 void vTaskSwitchIn(void *pxCurrentTCB) {
-  //TaskHandle_t xCurrentTask = (TaskHandle_t)pxCurrentTCB;
-  //TickType_t xCurrentTick = xTaskGetTickCountFromISR();
+  TaskHandle_t xCurrentTask = (TaskHandle_t)pxCurrentTCB;
+  TickType_t xCurrentTick = xTaskGetTickCountFromISR();
 
-  //prvAddEvent(xCurrentTask, SWITCH_IN, xCurrentTick);
+  prvAddEvent(xCurrentTask, SWITCH_IN, xCurrentTick);
 }
 }
 #endif /* configUSE_TRACE_FACILITY */

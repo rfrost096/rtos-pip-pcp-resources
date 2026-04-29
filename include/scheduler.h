@@ -95,6 +95,15 @@ void vSchedulerPeriodicTaskDelete(TaskHandle_t xTaskHandle);
 /* Starts scheduling tasks. */
 void vSchedulerStart(void);
 
+#if (schedRESOURCES == schedPIP || schedRESOURCES == schedPCP)
+void vSchedulerResourceRegister(void *pxResourceHandle,
+                                TaskHandle_t **pxTaskHandleArray,
+                                BaseType_t xTaskCount);
+
+void vSchedulerSemaphoreTake(void *pxResourceHandle);
+void vSchedulerSemaphoreGive(void *pxResourceHandle);
+
+#endif /* schedRESOURCES */
 #ifdef __cplusplus
 }
 #endif

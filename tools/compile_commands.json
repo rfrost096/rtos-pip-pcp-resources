@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "command": "/usr/bin/g++ -O3 -Wall reader.cpp -o build/reader",
+    "file": "reader.cpp"
+  }
+]
